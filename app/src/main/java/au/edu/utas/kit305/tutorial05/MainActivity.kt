@@ -14,10 +14,10 @@ import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 import com.google.firebase.firestore.toObject
 
-const val MOVIE_INDEX = "Movie_Index"
+const val MATCH_INDEX = "Match_Index"
 const val FIREBASE_TAG = "FirebaseLogging"
 
-val items = mutableListOf<Movie>()
+val items = mutableListOf<Match>()
 
 class MainActivity : AppCompatActivity()
 {
@@ -29,8 +29,8 @@ class MainActivity : AppCompatActivity()
         ui = ActivityMainBinding.inflate(layoutInflater)
         setContentView(ui.root)
 
-        ui.lblMovieCount.text = "${items.size} Movies"
-        ui.myList.adapter = MovieAdapter(movies = items)
+        ui.lblMatchCount.text = "${items.size} Movies"
+        ui.myList.adapter = MovieAdapter(matches = items)
 
         //vertical list
         ui.myList.layoutManager = LinearLayoutManager(this)
@@ -40,13 +40,16 @@ class MainActivity : AppCompatActivity()
         Log.d("FIREBASE", "Firebase connected: ${db.app.name}")
 
         //add some data (comment this out after running the program once and confirming your data is there)
-        val lotr = Movie(
-            title = "Lord of the Rings: Fellowship of the Ring",
-            year = 2001,
-            duration = 9001F
+        val lotr = Match(
+            homeTeam = "Tippo",
+            awayTeam = "Steve",
+//            date = "2021-10-01",
+//            homeScore = "10.20.80",
+//            awayScore = "5.15.45",
+//            status = "Completed" // "Upcoming", "Live", "Completed"
         )
-        val moviesCollection = db.collection("movies")
-        moviesCollection
+        val matchCollection = db.collection("matches")
+        matchCollection
             .add(lotr)
             .addOnSuccessListener {
                 Log.d(FIREBASE_TAG, "Document created with id ${it.id}")
@@ -57,22 +60,22 @@ class MainActivity : AppCompatActivity()
             }
 
         //get all movies
-        ui.lblMovieCount.text = "Loading..."
-        moviesCollection
+        ui.lblMatchCount.text = "Loading..."
+        matchCollection
             .get()
             .addOnSuccessListener { result ->
                 items.clear() //this line clears the list, and prevents a bug where items would be duplicated upon rotation of screen
                 Log.d(FIREBASE_TAG, "--- all movies ---")
-                ui.lblMovieCount.text = "${result.size()} Movies"
+                ui.lblMatchCount.text = "${result.size()} Movies"
 
                 for (document in result)
                 {
                     //Log.d(FIREBASE_TAG, document.toString())
-                    val movie = document.toObject<Movie>()
-                    movie.id = document.id
-                    Log.d(FIREBASE_TAG, movie.toString())
+                    val match = document.toObject<Match>()
+                    match.id = document.id
+                    Log.d(FIREBASE_TAG, match.toString())
 
-                    items.add(movie)
+                    items.add(match)
                 }
                 (ui.myList.adapter as MovieAdapter).notifyDataSetChanged()
                 //you may choose to fix the warning that notifyDataSetChanged() is not specific enough using:
@@ -83,40 +86,40 @@ class MainActivity : AppCompatActivity()
 
     }
 
-    inner class MovieHolder(var ui: MyListItemBinding) : RecyclerView.ViewHolder(ui.root) {}
+    inner class MatchHolder(var ui: MyListItemBinding) : RecyclerView.ViewHolder(ui.root) {}
 
-    inner class MovieAdapter(private val movies: MutableList<Movie>) : RecyclerView.Adapter<MovieHolder>()
+    inner class MovieAdapter(private val matches: MutableList<Match>) : RecyclerView.Adapter<MatchHolder>()
     {
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MainActivity.MovieHolder {
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MainActivity.MatchHolder {
             val ui = MyListItemBinding.inflate(layoutInflater, parent, false)   //inflate a new row from the my_list_item.xml
-            return MovieHolder(ui)                                                            //wrap it in a ViewHolder
+            return MatchHolder(ui)                                                            //wrap it in a ViewHolder
         }
 
         override fun getItemCount(): Int {
-            return movies.size
+            return matches.size
         }
 
-        override fun onBindViewHolder(holder: MainActivity.MovieHolder, position: Int) {
-            val movie = movies[position]   //get the data at the requested position
-            holder.ui.txtName.text = movie.title
-            holder.ui.txtYear.text = movie.year.toString()
+        override fun onBindViewHolder(holder: MainActivity.MatchHolder, position: Int) {
+            val match = matches[position]   //get the data at the requested position
+            holder.ui.txtName.text = match.homeTeam
+            holder.ui.txtYear.text = match.awayTeam
 
             holder.ui.root.setOnClickListener {
-                val i = Intent(holder.ui.root.context, MovieDetails::class.java)
-                i.putExtra(MOVIE_INDEX, position)
+                val i = Intent(holder.ui.root.context, MatchDetails::class.java)
+                i.putExtra(MATCH_INDEX, position)
                 startActivity(i)
             }
 
             // Delete button action
             holder.ui.btnDelete.setOnClickListener {
-                val movieToDelete = movies[position]
+                val movieToDelete = matches[position]
 
                 // Remove the movie from the local list
-                movies.remove(movieToDelete)
+                matches.remove(movieToDelete)
                 ui.myList.adapter?.notifyDataSetChanged()
 
                 // Update the movie count in the UI
-                ui.lblMovieCount.text = "${movies.size} Movies"
+                ui.lblMatchCount.text = "${matches.size} Movies"
 
                 // Remove the movie from Firestore
                 Firebase.firestore.collection("movies")
