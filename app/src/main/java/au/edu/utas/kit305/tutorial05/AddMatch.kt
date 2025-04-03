@@ -25,6 +25,7 @@ class AddMatch : AppCompatActivity() {
                 matchObject.home.name = ui.txtHomeTeam.text.toString()
                 matchObject.away.name = ui.txtAwayTeam.text.toString()
 
+
                 matchesCollection.add(matchObject)
                     .addOnSuccessListener { documentReference ->
                         Log.d(FIREBASE_TAG, "Document created with ID: ${documentReference.id}")

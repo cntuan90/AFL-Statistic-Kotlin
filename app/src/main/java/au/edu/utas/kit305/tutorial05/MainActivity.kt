@@ -101,9 +101,10 @@ class MainActivity : AppCompatActivity()
             val match = matches[position]   //get the data at the requested position
             holder.ui.txtHomeTeam.text = match.home.name
             holder.ui.txtAwayTeam.text = match.away.name
+            holder.ui.txtStatus.text = match.status
 
             holder.ui.root.setOnClickListener {
-                val i = Intent(holder.ui.root.context, MatchDetails::class.java)
+                val i = Intent(holder.ui.root.context, AddMatch::class.java)
                 i.putExtra(MATCH_INDEX, position)
                 startActivity(i)
             }
@@ -135,6 +136,26 @@ class MainActivity : AppCompatActivity()
 
     override fun onResume() {
         super.onResume()
+
+        val db = Firebase.firestore
+        val matchCollection = db.collection("matches")
+
+        ui.lblMatchCount.text = "Loading..."
+        matchCollection
+            .get()
+            .addOnSuccessListener { result ->
+                items.clear() // Clear the list to avoid duplication
+                for (document in result) {
+                    val match = document.toObject<Match>()
+                    match.id = document.id
+                    items.add(match)
+                }
+                (ui.myList.adapter as MatchAdapter).notifyDataSetChanged()
+                ui.lblMatchCount.text = "${items.size} Matches"
+            }
+            .addOnFailureListener { exception ->
+                Log.e(FIREBASE_TAG, "Error fetching matches", exception)
+            }
 
         ui.myList.adapter?.notifyDataSetChanged() //without a more complicated set-up, we can't be more specific than "dataset changed"
     }

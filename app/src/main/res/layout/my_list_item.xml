@@ -20,8 +20,16 @@
 
         <TextView
             android:id="@+id/txtAwayTeam"
-            android:layout_width="96dp"
+            android:layout_width="88dp"
             android:layout_height="wrap_content"
+            android:text="TextView"
+            android:textAppearance="@style/TextAppearance.AppCompat.Medium" />
+
+        <TextView
+            android:id="@+id/txtStatus"
+            android:layout_width="88dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:text="TextView"
             android:textAppearance="@style/TextAppearance.AppCompat.Medium" />
 
