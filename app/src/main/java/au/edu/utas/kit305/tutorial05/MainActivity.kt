@@ -13,6 +13,7 @@ import au.edu.utas.kit305.tutorial05.databinding.MyListItemBinding
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 import com.google.firebase.firestore.toObject
+
 //import android.view.Menu
 //import android.view.MenuItem
 //import com.google.android.material.snackbar.Snackbar
@@ -109,28 +110,6 @@ class MainActivity : AppCompatActivity()
                 startActivity(i)
             }
 
-            // Delete button action
-            holder.ui.btnDelete.setOnClickListener {
-                val movieToDelete = matches[position]
-
-                // Remove the movie from the local list
-                matches.remove(movieToDelete)
-                ui.myList.adapter?.notifyDataSetChanged()
-
-                // Update the movie count in the UI
-                ui.lblMatchCount.text = "${matches.size} Matches"
-
-                // Remove the movie from Firestore
-                Firebase.firestore.collection("matches")
-                    .document(movieToDelete.id!!)
-                    .delete()
-                    .addOnSuccessListener {
-                        Log.d(FIREBASE_TAG, "Document deleted with id ${movieToDelete.id}")
-                    }
-                    .addOnFailureListener {
-                        Log.e(FIREBASE_TAG, "Error deleting document", it)
-                    }
-            }
         }
     }
 

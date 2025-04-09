@@ -1,5 +1,6 @@
 package au.edu.utas.kit305.tutorial05
 
+import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.Exclude
 
 class Match(
@@ -12,15 +13,15 @@ class Match(
 
 data class Team(
     var name: String = "",
-    var score: Map<String, String> = mapOf( // Thanks Copilot
-        "Q1" to "",
-        "Q2" to "",
-        "Q3" to "",
-        "Q4" to ""
-    ),
-    var actions: List<Action> = listOf(),
-    var players: List<Player> = listOf(),
-    )
+//    var score: Map<String, String> = mapOf( // Thanks Copilot
+//        "Q1" to "",
+//        "Q2" to "",
+//        "Q3" to "",
+//        "Q4" to ""
+//    ),
+//    var actions: List<Action> = listOf(),
+//    var players: List<DocumentReference> = listOf()
+)
 
 data class Player(
     var player_name: String = "",
