@@ -20,12 +20,12 @@ data class Team(
 //        "Q4" to ""
 //    ),
 //    var actions: List<Action> = listOf(),
-//    var players: List<DocumentReference> = listOf()
+//    var players: List<Player> = listOf()
 )
 
 data class Player(
     var player_name: String = "",
-    var number: String = "",
+    var number: Number = 0,
     var image: String = "",
 )
 

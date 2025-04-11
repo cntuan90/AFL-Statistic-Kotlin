@@ -80,9 +80,10 @@ class MainActivity : AppCompatActivity()
 
         // Add button action
         ui.btnAddMatch.setOnClickListener {
-            val i = Intent(this, AddMatch::class.java)
+            val i = Intent(this, AddMatchActivity::class.java)
             startActivity(i)
         }
+
     }
 
     inner class MatchHolder(var ui: MyListItemBinding) : RecyclerView.ViewHolder(ui.root) {}
@@ -105,11 +106,17 @@ class MainActivity : AppCompatActivity()
             holder.ui.txtStatus.text = match.status
 
             holder.ui.root.setOnClickListener {
-                val i = Intent(holder.ui.root.context, AddMatch::class.java)
+                val i = Intent(holder.ui.root.context, AddMatchActivity::class.java)
                 i.putExtra(MATCH_INDEX, position)
                 startActivity(i)
             }
 
+            // Click button to move to EditTeamActivity
+            holder.ui.btnEditTeam.setOnClickListener {
+                val i = Intent(holder.ui.root.context, EditTeamActivity::class.java)
+                i.putExtra(MATCH_INDEX, position)
+                startActivity(i)
+            }
         }
     }
 
@@ -138,5 +145,56 @@ class MainActivity : AppCompatActivity()
 
         ui.myList.adapter?.notifyDataSetChanged() //without a more complicated set-up, we can't be more specific than "dataset changed"
     }
+
+
+
+//    inner class MovieHolder(var ui: MyListItemBinding) : RecyclerView.ViewHolder(ui.root) {}
+//
+//    inner class MovieAdapter(private val movies: MutableList<Movie>) : RecyclerView.Adapter<MovieHolder>()
+//    {
+//        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MainActivity.MovieHolder {
+//            val ui = MyListItemBinding.inflate(layoutInflater, parent, false)   //inflate a new row from the my_list_item.xml
+//            return MovieHolder(ui)                                                            //wrap it in a ViewHolder
+//        }
+//
+//        override fun getItemCount(): Int {
+//            return movies.size
+//        }
+//
+//        override fun onBindViewHolder(holder: MainActivity.MovieHolder, position: Int) {
+//            val movie = movies[position]   //get the data at the requested position
+//            holder.ui.txtName.text = movie.title
+//            holder.ui.txtYear.text = movie.year.toString()
+//
+//            holder.ui.root.setOnClickListener {
+//                val i = Intent(holder.ui.root.context, MovieDetails::class.java)
+//                i.putExtra(MOVIE_INDEX, position)
+//                startActivity(i)
+//            }
+//
+//            // Delete button action
+//            holder.ui.btnDelete.setOnClickListener {
+//                val movieToDelete = movies[position]
+//
+//                // Remove the movie from the local list
+//                movies.remove(movieToDelete)
+//                ui.myList.adapter?.notifyDataSetChanged()
+//
+//                // Update the movie count in the UI
+//                ui.lblMovieCount.text = "${movies.size} Movies"
+//
+//                // Remove the movie from Firestore
+//                Firebase.firestore.collection("movies")
+//                    .document(movieToDelete.id!!)
+//                    .delete()
+//                    .addOnSuccessListener {
+//                        Log.d(FIREBASE_TAG, "Document deleted with id ${movieToDelete.id}")
+//                    }
+//                    .addOnFailureListener {
+//                        Log.e(FIREBASE_TAG, "Error deleting document", it)
+//                    }
+//            }
+//        }
+//    }
 }
 

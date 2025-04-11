@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">Android Tutorial 5</string>
     <string name="enter_hint">Enter team name</string>
+    <string name="edit_team">Edit Team</string>
 </resources>

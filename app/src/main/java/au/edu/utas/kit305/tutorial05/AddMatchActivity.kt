@@ -13,7 +13,7 @@ import com.google.firebase.firestore.firestore
 import java.text.SimpleDateFormat
 import java.util.Date
 
-class AddMatch : AppCompatActivity() {
+class AddMatchActivity : AppCompatActivity() {
     private lateinit var ui : ActivityAddMatchBinding
         @SuppressLint("SimpleDateFormat")
         override fun onCreate(savedInstanceState: Bundle?) {
@@ -38,9 +38,8 @@ class AddMatch : AppCompatActivity() {
                     ui.txtAwayTeam.error = "This field is required"
                     Toast.makeText(this, "Please enter the away team name", Toast.LENGTH_SHORT).show()
                 } else {
-//                    matchObject.home.name = homeTeam
-//                    matchObject.away.name = awayTeam
-                    // set date automatically
+                    matchObject.home.name = homeTeam
+                    matchObject.away.name = awayTeam
 
                     val dateFormat = SimpleDateFormat("yyyy-MM-dd")
                     val date = Date(System.currentTimeMillis())
