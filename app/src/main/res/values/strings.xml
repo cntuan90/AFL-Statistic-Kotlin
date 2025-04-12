@@ -2,4 +2,7 @@
     <string name="app_name">Android Tutorial 5</string>
     <string name="enter_hint">Enter team name</string>
     <string name="edit_team">Edit Team</string>
+    <string name="save">Save</string>
+    <string name="action_record">Action Record</string>
+    <string name="edit">Edit</string>
 </resources>

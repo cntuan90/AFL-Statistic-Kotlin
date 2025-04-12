@@ -5,7 +5,10 @@ import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.Log
+import android.view.Gravity
 import android.view.ViewGroup
+import android.widget.Button
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import au.edu.utas.kit305.tutorial05.databinding.ActivityMainBinding
@@ -13,11 +16,6 @@ import au.edu.utas.kit305.tutorial05.databinding.MyListItemBinding
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 import com.google.firebase.firestore.toObject
-
-//import android.view.Menu
-//import android.view.MenuItem
-//import com.google.android.material.snackbar.Snackbar
-//import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 
 const val MATCH_INDEX = "Match_Index"
@@ -35,6 +33,7 @@ class MainActivity : AppCompatActivity()
         ui = ActivityMainBinding.inflate(layoutInflater)
         setContentView(ui.root)
 
+
         ui.lblMatchCount.text = "${items.size} Matches"
         ui.myList.adapter = MatchAdapter(matches = items)
 
@@ -45,15 +44,6 @@ class MainActivity : AppCompatActivity()
         val db = Firebase.firestore
         Log.d("FIREBASE", "Firebase connected: ${db.app.name}")
 
-        //add some data (comment this out after running the program once and confirming your data is there)
-//        val lotr = Match(
-//            homeTeam = "Tippo",
-//            awayTeam = "Steve",
-//            date = "2021-10-01",
-//            homeScore = "10.20.80",
-//            awayScore = "5.15.45",
-//            status = "Completed" // "Upcoming", "Live", "Completed"
-//        )
         val matchCollection = db.collection("matches")
 
         ui.lblMatchCount.text = "Loading..."
@@ -106,10 +96,15 @@ class MainActivity : AppCompatActivity()
             holder.ui.txtStatus.text = match.status
 
             holder.ui.root.setOnClickListener {
-                val i = Intent(holder.ui.root.context, AddMatchActivity::class.java)
+                val i = Intent(holder.ui.root.context, RecordActionActivity::class.java)
                 i.putExtra(MATCH_INDEX, position)
                 startActivity(i)
             }
+
+            //Create drawable button
+            val button: Button = holder.ui.btnEditTeam
+            val drawable = ContextCompat.getDrawable(holder.ui.root.context, R.drawable.edit_icon)
+            button.setCompoundDrawablesWithIntrinsicBounds(drawable, null, null, null)
 
             // Click button to move to EditTeamActivity
             holder.ui.btnEditTeam.setOnClickListener {

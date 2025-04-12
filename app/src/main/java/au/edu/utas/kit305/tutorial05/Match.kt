@@ -8,7 +8,7 @@ class Match(
     var home: Team = Team(),
     var away: Team = Team(),
     var date: String = "",
-    var status: String = "Upcoming", // "Upcoming", "Live", "Completed"
+    var status: String = "Upcoming", // "Upcoming", "Starting", "Ended"
 )
 
 data class Team(
