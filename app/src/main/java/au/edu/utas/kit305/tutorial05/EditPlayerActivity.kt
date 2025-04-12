@@ -3,11 +3,14 @@ package au.edu.utas.kit305.tutorial05
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.util.Log
+import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Spinner
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.RecyclerView
 import au.edu.utas.kit305.tutorial05.databinding.ActivityEditPlayerBinding
+import au.edu.utas.kit305.tutorial05.databinding.ActivityListTeamPlayerBinding
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 

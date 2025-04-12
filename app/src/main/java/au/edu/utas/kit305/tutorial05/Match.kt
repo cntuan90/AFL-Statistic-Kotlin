@@ -1,5 +1,8 @@
 package au.edu.utas.kit305.tutorial05
 
+import android.os.Parcel
+import android.os.Parcelable
+
 import com.google.firebase.firestore.Exclude
 //import com.google.firebase.firestore.PropertyName
 
@@ -19,7 +22,7 @@ data class Team(
 
 data class Player(
     var playerName: String = "",
-    var positionNumber: Int = 0
+    var positionNumber: Int = 0,
 )
 
 //data class Action(

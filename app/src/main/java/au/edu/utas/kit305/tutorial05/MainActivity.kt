@@ -15,9 +15,12 @@ import au.edu.utas.kit305.tutorial05.databinding.MyListItemBinding
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 import com.google.firebase.firestore.toObject
+import java.util.ArrayList
 
 
 const val MATCH_INDEX = "Match_Index"
+const val HOME_PLAYER_LIST = "Home_player_list"
+const val AWAY_PLAYER_LIST = "Away_player_list"
 const val FIREBASE_TAG = "FirebaseLogging"
 
 val items = mutableListOf<Match>()
@@ -114,30 +117,32 @@ class MainActivity : AppCompatActivity()
         }
     }
 
+
+     @SuppressLint("NotifyDataSetChanged")
     override fun onResume() {
-        super.onResume()
+    super.onResume()
 
-        val db = Firebase.firestore
-        val matchCollection = db.collection("matches")
+    // Fetch new data from Firestore
+    val db = Firebase.firestore
+    val matchCollection = db.collection("matches")
 
-        ui.lblMatchCount.text = "Loading..."
-        matchCollection
-            .get()
-            .addOnSuccessListener { result ->
-                items.clear() // Clear the list to avoid duplication
-                for (document in result) {
-                    val match = document.toObject<Match>()
-                    match.id = document.id
-                    items.add(match)
-                }
-                (ui.myList.adapter as MatchAdapter).notifyDataSetChanged()
-                ui.lblMatchCount.text = "${items.size} Matches"
-            }
-            .addOnFailureListener { exception ->
-                Log.e(FIREBASE_TAG, "Error fetching matches", exception)
-            }
-
-        ui.myList.adapter?.notifyDataSetChanged() //without a more complicated set-up, we can't be more specific than "dataset changed"
+    ui.lblMatchCount.text = "Loading..."
+    matchCollection
+    .get()
+    .addOnSuccessListener { result ->
+        items.clear() // Clear the list to avoid duplication
+        for (document in result) {
+        val match = document.toObject<Match>()
+        match.id = document.id
+        items.add(match)
+        }
+        (ui.myList.adapter as MatchAdapter).notifyDataSetChanged()
+        ui.lblMatchCount.text = "${items.size} Matches"
+        }
+    .addOnFailureListener { exception ->
+        Log.e(FIREBASE_TAG, "Error fetching matches", exception)
+        }
     }
+
 }
 
