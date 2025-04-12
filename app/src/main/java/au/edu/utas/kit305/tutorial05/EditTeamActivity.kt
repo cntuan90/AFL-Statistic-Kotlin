@@ -31,6 +31,11 @@ class EditTeamActivity : AppCompatActivity() {
         val matchObject = items[matchID]
         Log.e("MATCH", "matchObject: $matchObject")
 
+        ui.btnAddPlayer.setOnClickListener {
+            val dialog = MyDialogFragment()
+            dialog.show(supportFragmentManager, "MyDialogFragment")
+        }
+
         // get list of players from away teams
 //        val awayPlayers = matchObject.away.players
 //        Log.e("MATCH", "awayPlayers: $awayPlayers")

@@ -44,7 +44,6 @@
             android:layout_weight="1"
             android:drawableStart="@drawable/edit_icon"
             android:textSize="14sp"
-            android:text="TextView"
             android:gravity="center"
             />
 
