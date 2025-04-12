@@ -1,17 +1,13 @@
 package au.edu.utas.kit305.tutorial05
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import au.edu.utas.kit305.tutorial05.databinding.ActivityEditTeamBinding
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
-import java.text.SimpleDateFormat
-import java.util.Date
 
 class EditTeamActivity : AppCompatActivity() {
     private lateinit var ui : ActivityEditTeamBinding
@@ -32,8 +28,8 @@ class EditTeamActivity : AppCompatActivity() {
         Log.e("MATCH", "matchObject: $matchObject")
 
         ui.btnAddPlayer.setOnClickListener {
-            val dialog = MyDialogFragment()
-            dialog.show(supportFragmentManager, "MyDialogFragment")
+            val i = Intent(this, EditPlayerActivity::class.java)
+            startActivity(i)
         }
 
         // get list of players from away teams

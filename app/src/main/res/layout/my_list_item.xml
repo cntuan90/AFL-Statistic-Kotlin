@@ -45,6 +45,7 @@
             android:drawableStart="@drawable/edit_icon"
             android:textSize="14sp"
             android:gravity="center"
+            android:text=""
             />
 
     </LinearLayout>

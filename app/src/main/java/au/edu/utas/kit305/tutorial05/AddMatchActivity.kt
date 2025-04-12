@@ -5,8 +5,6 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-//import androidx.core.view.ViewCompat
-//import androidx.core.view.WindowInsetsCompat
 import au.edu.utas.kit305.tutorial05.databinding.ActivityAddMatchBinding
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
@@ -38,8 +36,9 @@ class AddMatchActivity : AppCompatActivity() {
                     ui.txtAwayTeam.error = "This field is required"
                     Toast.makeText(this, "Please enter the away team name", Toast.LENGTH_SHORT).show()
                 } else {
-                    matchObject.home.name = homeTeam
-                    matchObject.away.name = awayTeam
+//                    matchObject.home.name = homeTeam
+//                    matchObject.away.name = awayTeam
+                    // set date automatically
 
                     val dateFormat = SimpleDateFormat("yyyy-MM-dd")
                     val date = Date(System.currentTimeMillis())
