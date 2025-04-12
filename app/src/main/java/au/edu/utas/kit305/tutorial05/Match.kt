@@ -1,7 +1,7 @@
 package au.edu.utas.kit305.tutorial05
 
-import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.Exclude
+//import com.google.firebase.firestore.PropertyName
 
 class Match(
     @get:Exclude var id: String? = null,
@@ -11,26 +11,19 @@ class Match(
     var status: String = "Upcoming", // "Upcoming", "Starting", "Ended"
 )
 
+// Define an array of Players inside Team
 data class Team(
     var name: String = "",
-//    var score: Map<String, String> = mapOf( // Thanks Copilot
-//        "Q1" to "",
-//        "Q2" to "",
-//        "Q3" to "",
-//        "Q4" to ""
-//    ),
-//    var actions: List<Action> = listOf(),
-//    var players: List<Player> = listOf()
+    var players: MutableList<Player> = mutableListOf()
 )
 
 data class Player(
-    var player_name: String = "",
-    var number: Number = 0,
-    var image: String = "",
+    var playerName: String = "",
+    var positionNumber: Int = 0
 )
 
-data class Action(
-    var action: String = "",
-    var dateTime: String = "",
-    var player_name: String = "",
-)
+//data class Action(
+//    var action: String = "",
+//    var dateTime: String = "",
+//    var player_name: String = "",
+//)

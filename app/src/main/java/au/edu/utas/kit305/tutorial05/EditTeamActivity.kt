@@ -29,6 +29,7 @@ class EditTeamActivity : AppCompatActivity() {
 
         ui.btnAddPlayer.setOnClickListener {
             val i = Intent(this, EditPlayerActivity::class.java)
+            i.putExtra(MATCH_INDEX, matchID)
             startActivity(i)
         }
 

@@ -36,15 +36,12 @@ class AddMatchActivity : AppCompatActivity() {
                     ui.txtAwayTeam.error = "This field is required"
                     Toast.makeText(this, "Please enter the away team name", Toast.LENGTH_SHORT).show()
                 } else {
-//                    matchObject.home.name = homeTeam
-//                    matchObject.away.name = awayTeam
-                    // set date automatically
-
+                    matchObject.home.name = homeTeam
+                    matchObject.away.name = awayTeam
                     val dateFormat = SimpleDateFormat("yyyy-MM-dd")
                     val date = Date(System.currentTimeMillis())
 
                     matchObject.date = dateFormat.format(date)
-
 
                     matchesCollection.add(matchObject)
                         .addOnSuccessListener { documentReference ->

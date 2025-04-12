@@ -10,8 +10,6 @@ import androidx.appcompat.app.AppCompatActivity
 import au.edu.utas.kit305.tutorial05.databinding.ActivityEditPlayerBinding
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
-import java.text.SimpleDateFormat
-import java.util.Date
 
 class EditPlayerActivity : AppCompatActivity() {
     private lateinit var ui : ActivityEditPlayerBinding
@@ -21,7 +19,6 @@ class EditPlayerActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         ui = ActivityEditPlayerBinding.inflate(layoutInflater)
         setContentView(ui.root)
-
 
         val teamSpinner: Spinner = findViewById(R.id.teamSpinner)
 
@@ -38,27 +35,53 @@ class EditPlayerActivity : AppCompatActivity() {
         // Apply the adapter to the spinner
         teamSpinner.adapter = adapter
 
+        // Get the match object using id from intent
+        val matchID = intent.getIntExtra(MATCH_INDEX, -1)
+        Log.e("MATCH", "matchID: $matchID")
+        val matchObject = items[matchID]
+
+
         val db = Firebase.firestore
         val matchesCollection = db.collection("matches")
-        val matchObject = Match()
 
         ui.btnSave.setOnClickListener {
-            val dateFormat = SimpleDateFormat("yyyy-MM-dd")
-            val date = Date(System.currentTimeMillis())
+            val playerName = ui.txtPlayerName.text.toString()
+            // convert position number to int
+            val positionNumber = ui.txtPositionNumber.text.toString().toInt()
 
-            matchObject.date = dateFormat.format(date)
+            if (playerName.isEmpty()) {
+                ui.txtPlayerName.error = "This field is required"
+                Toast.makeText(this, "Please enter the home team name", Toast.LENGTH_SHORT).show()
+            } else if (positionNumber < 0) {
+                ui.txtPositionNumber.error = "This field is required"
+                Toast.makeText(this, "Please enter the away team name", Toast.LENGTH_SHORT).show()
+            } else {
 
+                // Add new player to list of Player in home's players
+                val player = Player()
+                player.playerName = playerName
+                player.positionNumber = positionNumber
 
-            matchesCollection.add(matchObject)
-                .addOnSuccessListener { documentReference ->
-                    Log.d(FIREBASE_TAG, "Document created with ID: ${documentReference.id}")
-                    matchObject.id = documentReference.id
-                    finish()
+                // Add player to team based on spinner selection
+                val selectedTeam = teamSpinner.selectedItem.toString()
+                if (selectedTeam == "Home Team") {
+                    matchObject.home.players.add(player)
+                } else if (selectedTeam == "Away Team") {
+                    matchObject.away.players.add(player)
                 }
-                .addOnFailureListener { exception ->
-                    Log.e(FIREBASE_TAG, "Error adding document", exception)
-                }
 
+                // update the database with matchObject id
+                matchesCollection.document(matchObject.id!!)
+                    .set(matchObject)
+                    .addOnSuccessListener {
+                        Log.d(FIREBASE_TAG, "Successfully updated match ${matchObject.id}")
+                        // return to the list
+                        finish()
+                    }
+                    .addOnFailureListener { exception ->
+                        Log.e(FIREBASE_TAG, "Error adding document", exception)
+                    }
+            }
         }
     }
 }

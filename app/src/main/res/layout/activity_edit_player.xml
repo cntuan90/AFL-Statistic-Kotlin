@@ -9,7 +9,7 @@
     <TextView
         android:id="@+id/textView2"
         android:layout_width="120dp"
-        android:layout_height="40dp"
+        android:layout_height="50dp"
         android:layout_marginStart="10dp"
         android:layout_marginTop="20dp"
         android:text="Home Team"
@@ -21,7 +21,7 @@
     <Spinner
         android:id="@+id/teamSpinner"
         android:layout_width="180dp"
-        android:layout_height="40dp"
+        android:layout_height="50dp"
         android:layout_marginStart="30dp"
         android:layout_marginTop="20dp"
         app:layout_constraintStart_toEndOf="@+id/textView2"
@@ -41,7 +41,7 @@
     <TextView
         android:id="@+id/textView3"
         android:layout_width="120dp"
-        android:layout_height="40dp"
+        android:layout_height="50dp"
         android:layout_marginStart="10dp"
         android:layout_marginTop="40dp"
         android:text="Input Player Name"
@@ -54,7 +54,7 @@
     <TextView
         android:id="@+id/textView7"
         android:layout_width="120dp"
-        android:layout_height="40dp"
+        android:layout_height="50dp"
         android:layout_marginStart="8dp"
         android:layout_marginTop="40dp"
         android:text="Input Position Number"
@@ -65,7 +65,7 @@
     <TextView
         android:id="@+id/textView9"
         android:layout_width="120dp"
-        android:layout_height="40dp"
+        android:layout_height="50dp"
         android:layout_marginStart="10dp"
         android:layout_marginTop="40dp"
         android:text="Insert Image"
@@ -76,7 +76,7 @@
     <EditText
         android:id="@+id/txtPlayerName"
         android:layout_width="180dp"
-        android:layout_height="40dp"
+        android:layout_height="50dp"
         android:layout_marginStart="30dp"
         android:layout_marginTop="40dp"
         android:hint="@string/enter_player_name"
@@ -84,9 +84,9 @@
         app:layout_constraintTop_toBottomOf="@+id/teamSpinner" />
 
     <EditText
-        android:id="@+id/txtPlayerName2"
+        android:id="@+id/txtPositionNumber"
         android:layout_width="180dp"
-        android:layout_height="40dp"
+        android:layout_height="50dp"
         android:layout_marginStart="30dp"
         android:layout_marginTop="40dp"
         android:hint="@string/enter_player_name"
