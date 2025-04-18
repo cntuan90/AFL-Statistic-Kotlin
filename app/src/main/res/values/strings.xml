@@ -13,6 +13,7 @@
     <string name="away_team">Away Team</string>
     <string name="team_management">TEAM MANAGEMENT</string>
     <string name="enter_position_number">Enter number</string>
+    <string name="action_recording">ACTION RECORDING</string>
 
     <string-array name="team_array">
         <item>Home</item>
