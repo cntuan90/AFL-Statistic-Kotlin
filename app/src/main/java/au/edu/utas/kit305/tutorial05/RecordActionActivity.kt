@@ -17,6 +17,8 @@ import java.util.Locale
 
 class RecordActionActivity : AppCompatActivity() {
     private lateinit var ui : ActivityRecordActionBinding
+    private var selectedPositionHomeTeam = RecyclerView.NO_POSITION
+
     @SuppressLint("SimpleDateFormat")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,10 +63,25 @@ class RecordActionActivity : AppCompatActivity() {
             button.isEnabled = false
             button.visibility = Button.GONE
 
+            // Set the background color based on the selected position
+            if (position == selectedPositionHomeTeam) {
+                 holder.ui.root.setBackgroundColor(ContextCompat.getColor(holder.ui.root.context, R.color.green))
+            } else {
+                 holder.ui.root.setBackgroundColor(ContextCompat.getColor(holder.ui.root.context, R.color.white))
+            }
+
             // Click row to select player and paint the row selected
             holder.ui.root.setOnClickListener {
-                //
+                 // Update the selected position
+                 val previousPosition = selectedPositionHomeTeam
+                 selectedPositionHomeTeam = position
+
+                 // Notify the adapter to refresh the UI
+                 notifyItemChanged(previousPosition)
+                 notifyItemChanged(position)
+                 Log.e("TAG", "Selected position: $selectedPositionHomeTeam")
             }
+
         }
     }
 
@@ -87,9 +104,10 @@ class RecordActionActivity : AppCompatActivity() {
             // Format the position number according to locale settings
             holder.ui.txtPositionNumber.text = String.format(Locale.getDefault(), "%d", player.positionNumber)
 
+            // Disable and make the delete button invisible
             val button: Button = holder.ui.btnDeletePlayer
-            val drawable = ContextCompat.getDrawable(holder.ui.root.context, R.drawable.delete_icon)
-            button.setCompoundDrawablesWithIntrinsicBounds(drawable, null, null, null)
+            button.isEnabled = false
+            button.visibility = Button.GONE
 
             // Click row to select player and paint the row selected
             holder.ui.root.setOnClickListener {
