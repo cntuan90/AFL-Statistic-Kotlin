@@ -15,7 +15,7 @@
     <string name="enter_position_number">Enter number</string>
 
     <string-array name="team_array">
-        <item>Home Team</item>
-        <item>Away Team</item>
+        <item>Home</item>
+        <item>Away</item>
     </string-array>
 </resources>

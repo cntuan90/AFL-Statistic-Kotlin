@@ -52,7 +52,13 @@ class EditPlayerActivity : AppCompatActivity() {
 
         // Lock the spinner to the team selected if team is not null
         if (team != null) {
-            teamSpinner.setSelection(adapter.getPosition(team))
+            // Set the spinner to the team selected
+            if (team == HOME) {
+                teamSpinner.setSelection(adapter.getPosition(HOME))
+            } else if (team == AWAY) {
+                teamSpinner.setSelection(adapter.getPosition(AWAY))
+            }
+            // Disable the spinner if team is not null
             teamSpinner.isEnabled = false
         } else {
             teamSpinner.isEnabled = true
@@ -104,7 +110,7 @@ class EditPlayerActivity : AppCompatActivity() {
                                 Log.d(FIREBASE_TAG, "Successfully updated home team players")
                                 finish()
                             }
-                    } else if (team == "Away Team") {
+                    } else if (team == AWAY) {
                         // Update the player object with new values
                         matchObject.away.players[playerIndex].playerName = playerName
                         matchObject.away.players[playerIndex].positionNumber = positionNumber
@@ -124,9 +130,9 @@ class EditPlayerActivity : AppCompatActivity() {
 
                     // Add player to team based on spinner selection
                     val selectedTeam = teamSpinner.selectedItem.toString()
-                    if (selectedTeam == "Home Team") {
+                    if (selectedTeam == HOME) {
                         matchObject.home.players.add(player)
-                    } else if (selectedTeam == "Away Team") {
+                    } else if (selectedTeam == AWAY) {
                         matchObject.away.players.add(player)
                     }
 

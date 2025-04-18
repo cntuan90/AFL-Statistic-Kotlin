@@ -19,8 +19,8 @@ import java.util.ArrayList
 
 
 const val MATCH_INDEX = "Match_Index"
-const val HOME = "home"
-const val AWAY = "away"
+const val HOME = "Home"
+const val AWAY = "Away"
 const val FIREBASE_TAG = "FirebaseLogging"
 const val PLAYER_INDEX = "Player_Index"
 const val PLAYER_TEAM = "Player_Team"
