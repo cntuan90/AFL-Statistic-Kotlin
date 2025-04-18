@@ -45,13 +45,12 @@ class EditPlayerActivity : AppCompatActivity() {
         val playerIndex = intent.getIntExtra(PLAYER_INDEX, -1)
         // Get team object using id from intent
         val team = intent.getStringExtra(PLAYER_TEAM)
-        // Log log cat to check these values
-        Log.e(FIREBASE_TAG, "Match ID: $matchID")
-        Log.e(FIREBASE_TAG, "Player Index: $playerIndex")
-        Log.e(FIREBASE_TAG, "Team: $team")
 
         // Lock the spinner to the team selected if team is not null
         if (team != null) {
+            // Update title to Edit Player
+            ui.txtEditPlayer.text = "EDIT PLAYER"
+
             // Set the spinner to the team selected
             if (team == HOME) {
                 teamSpinner.setSelection(adapter.getPosition(HOME))
@@ -61,6 +60,9 @@ class EditPlayerActivity : AppCompatActivity() {
             // Disable the spinner if team is not null
             teamSpinner.isEnabled = false
         } else {
+            // Update title to Add Player
+            ui.txtEditPlayer.text = "ADD PLAYER"
+
             teamSpinner.isEnabled = true
         }
 
