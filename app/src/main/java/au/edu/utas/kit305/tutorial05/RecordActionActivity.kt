@@ -67,7 +67,7 @@ class RecordActionActivity : AppCompatActivity() {
             if (position == selectedPositionHomeTeam) {
                  holder.ui.root.setBackgroundColor(ContextCompat.getColor(holder.ui.root.context, R.color.green))
             } else {
-                 holder.ui.root.setBackgroundColor(ContextCompat.getColor(holder.ui.root.context, R.color.white))
+                 holder.ui.root.setBackgroundColor(ContextCompat.getColor(holder.ui.root.context, R.color.bg_color))
             }
 
             // Click row to select player and paint the row selected
