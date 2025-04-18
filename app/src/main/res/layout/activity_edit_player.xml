@@ -89,7 +89,8 @@
         android:layout_height="50dp"
         android:layout_marginStart="30dp"
         android:layout_marginTop="40dp"
-        android:hint="@string/enter_player_name"
+        android:hint="@string/enter_position_number"
+        android:inputType="number"
         app:layout_constraintStart_toEndOf="@+id/textView7"
         app:layout_constraintTop_toBottomOf="@+id/txtPlayerName" />
 

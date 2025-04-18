@@ -63,6 +63,15 @@ class EditTeamActivity : AppCompatActivity() {
             val drawable = ContextCompat.getDrawable(holder.ui.root.context, R.drawable.delete_icon)
             button.setCompoundDrawablesWithIntrinsicBounds(drawable, null, null, null)
 
+            // Click row to edit player details
+            holder.ui.root.setOnClickListener {
+                val i = Intent(holder.ui.root.context, EditPlayerActivity::class.java)
+                i.putExtra(MATCH_INDEX, matchID)
+                i.putExtra(PLAYER_INDEX, position)
+                i.putExtra(PLAYER_TEAM, HOME)
+                startActivity(i)
+            }
+
             // Click button to delete player
             holder.ui.btnDeletePlayer.setOnClickListener {
                 val playerToDelete = players[position]

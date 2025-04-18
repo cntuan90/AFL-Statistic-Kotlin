@@ -13,6 +13,7 @@ import au.edu.utas.kit305.tutorial05.databinding.ActivityEditPlayerBinding
 import au.edu.utas.kit305.tutorial05.databinding.ActivityListTeamPlayerBinding
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
+import java.util.Locale
 
 class EditPlayerActivity : AppCompatActivity() {
     private lateinit var ui : ActivityEditPlayerBinding
@@ -40,18 +41,49 @@ class EditPlayerActivity : AppCompatActivity() {
 
         // Get the match object using id from intent
         val matchID = intent.getIntExtra(MATCH_INDEX, -1)
-        Log.e("MATCH", "matchID: $matchID")
+        // Get player object using id from intent
+        val playerIndex = intent.getIntExtra(PLAYER_INDEX, -1)
+        // Get team object using id from intent
+        val team = intent.getStringExtra(PLAYER_TEAM)
+        // Log log cat to check these values
+        Log.e(FIREBASE_TAG, "Match ID: $matchID")
+        Log.e(FIREBASE_TAG, "Player Index: $playerIndex")
+        Log.e(FIREBASE_TAG, "Team: $team")
+
+        // Lock the spinner to the team selected if team is not null
+        if (team != null) {
+            teamSpinner.setSelection(adapter.getPosition(team))
+            teamSpinner.isEnabled = false
+        } else {
+            teamSpinner.isEnabled = true
+        }
+
+        // Set text to fields based on player object and team
+        if (team == HOME) {
+            ui.txtPlayerName.setText(items[matchID].home.players[playerIndex].playerName)
+            // Format the position number according to locale settings
+            ui.txtPositionNumber.setText(String.format(Locale.getDefault(), "%d", items[matchID].home.players[playerIndex].positionNumber))
+        } else if (team == AWAY) {
+            ui.txtPlayerName.setText(items[matchID].away.players[playerIndex].playerName)
+            // Format the position number according to locale settings
+            ui.txtPositionNumber.setText(String.format(Locale.getDefault(), "%d", items[matchID].away.players[playerIndex].positionNumber))
+        }
+
         val matchObject = items[matchID]
-
-
         val db = Firebase.firestore
         val matchesCollection = db.collection("matches")
 
         ui.btnSave.setOnClickListener {
             val playerName = ui.txtPlayerName.text.toString()
-            // convert position number to int
-            val positionNumber = ui.txtPositionNumber.text.toString().toInt()
 
+            // Check empty field and convert to int by if statement
+            val positionNumber = if (ui.txtPositionNumber.text.toString().isEmpty()) {
+                -1
+            } else {
+                ui.txtPositionNumber.text.toString().toInt()
+            }
+
+            // Check user input
             if (playerName.isEmpty()) {
                 ui.txtPlayerName.error = "This field is required"
                 Toast.makeText(this, "Please enter the home team name", Toast.LENGTH_SHORT).show()
@@ -59,31 +91,57 @@ class EditPlayerActivity : AppCompatActivity() {
                 ui.txtPositionNumber.error = "This field is required"
                 Toast.makeText(this, "Please enter the away team name", Toast.LENGTH_SHORT).show()
             } else {
+                // Check condition to add new player or update player based on team variable
+                if (team != null) { // if team is not null, update the player
+                    if (team == HOME) {
+                        // Update the player object with new values
+                        matchObject.home.players[playerIndex].playerName = playerName
+                        matchObject.home.players[playerIndex].positionNumber = positionNumber
 
-                // Add new player to list of Player in home's players
-                val player = Player()
-                player.playerName = playerName
-                player.positionNumber = positionNumber
+                        matchesCollection.document(matchObject.id!!)
+                            .update("home.players", matchObject.home.players)
+                            .addOnSuccessListener {
+                                Log.d(FIREBASE_TAG, "Successfully updated home team players")
+                                finish()
+                            }
+                    } else if (team == "Away Team") {
+                        // Update the player object with new values
+                        matchObject.away.players[playerIndex].playerName = playerName
+                        matchObject.away.players[playerIndex].positionNumber = positionNumber
 
-                // Add player to team based on spinner selection
-                val selectedTeam = teamSpinner.selectedItem.toString()
-                if (selectedTeam == "Home Team") {
-                    matchObject.home.players.add(player)
-                } else if (selectedTeam == "Away Team") {
-                    matchObject.away.players.add(player)
+                        matchesCollection.document(matchObject.id!!)
+                            .update("away.players", matchObject.away.players)
+                            .addOnSuccessListener {
+                                Log.d(FIREBASE_TAG, "Successfully updated away team players")
+                                finish()
+                            }
+                    }
+                } else { // if team is null, add the player
+                    // Add new player to list of Player in home's players
+                    val player = Player()
+                    player.playerName = playerName
+                    player.positionNumber = positionNumber
+
+                    // Add player to team based on spinner selection
+                    val selectedTeam = teamSpinner.selectedItem.toString()
+                    if (selectedTeam == "Home Team") {
+                        matchObject.home.players.add(player)
+                    } else if (selectedTeam == "Away Team") {
+                        matchObject.away.players.add(player)
+                    }
+
+                    matchesCollection.document(matchObject.id!!)
+                        .set(matchObject)
+                        .addOnSuccessListener {
+                            Log.d(FIREBASE_TAG, "Successfully updated match ${matchObject.id}")
+                            // return to the list
+                            finish()
+                        }
+                        .addOnFailureListener { exception ->
+                            Log.e(FIREBASE_TAG, "Error adding document", exception)
+                        }
                 }
 
-                // update the database with matchObject id
-                matchesCollection.document(matchObject.id!!)
-                    .set(matchObject)
-                    .addOnSuccessListener {
-                        Log.d(FIREBASE_TAG, "Successfully updated match ${matchObject.id}")
-                        // return to the list
-                        finish()
-                    }
-                    .addOnFailureListener { exception ->
-                        Log.e(FIREBASE_TAG, "Error adding document", exception)
-                    }
             }
         }
     }
