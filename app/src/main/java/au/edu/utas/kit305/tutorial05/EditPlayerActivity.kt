@@ -81,6 +81,19 @@ class EditPlayerActivity : AppCompatActivity() {
 
         ui.btnSave.setOnClickListener {
             val playerName = ui.txtPlayerName.text.toString()
+            val selectedTeam = teamSpinner.selectedItem.toString()
+
+            // Check if the position number already exists in the team except for the current player
+            val positionNumberExists = if (selectedTeam == HOME) {
+                Log.e(FIREBASE_TAG, "Home Team: ${ui.txtPositionNumber.text.toString().toInt()}")
+                matchObject.home.players.any { it.positionNumber == ui.txtPositionNumber.text.toString().toInt() && it != matchObject.home.players[playerIndex] }
+            } else if (selectedTeam == AWAY) {
+                matchObject.away.players.any { it.positionNumber == ui.txtPositionNumber.text.toString().toInt() && it != matchObject.away.players[playerIndex] }
+            } else {
+                false
+            }
+
+            Log.e(FIREBASE_TAG, "Position Number Exists: $positionNumberExists")
 
             // Check empty field and convert to int by if statement
             val positionNumber = if (ui.txtPositionNumber.text.toString().isEmpty()) {
@@ -96,6 +109,9 @@ class EditPlayerActivity : AppCompatActivity() {
             } else if (positionNumber < 0) {
                 ui.txtPositionNumber.error = "This field is required"
                 Toast.makeText(this, "Please enter the away team name", Toast.LENGTH_SHORT).show()
+            } else if (positionNumberExists) {
+                ui.txtPositionNumber.error = "This position number already exists in the team"
+                Toast.makeText(this, "This position number already exists in the team", Toast.LENGTH_SHORT).show()
             } else {
                 // Check condition to add new player or update player based on team variable
                 if (team != null) { // if team is not null, update the player
@@ -129,7 +145,6 @@ class EditPlayerActivity : AppCompatActivity() {
                     player.positionNumber = positionNumber
 
                     // Add player to team based on spinner selection
-                    val selectedTeam = teamSpinner.selectedItem.toString()
                     if (selectedTeam == HOME) {
                         matchObject.home.players.add(player)
                     } else if (selectedTeam == AWAY) {
