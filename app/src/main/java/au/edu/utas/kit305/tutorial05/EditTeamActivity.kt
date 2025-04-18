@@ -10,12 +10,10 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import au.edu.utas.kit305.tutorial05.MainActivity.MatchAdapter
 import au.edu.utas.kit305.tutorial05.databinding.ActivityEditTeamBinding
 import au.edu.utas.kit305.tutorial05.databinding.ActivityListTeamPlayerBinding
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
-import com.google.firebase.firestore.toObject
 import java.util.Locale
 
 class EditTeamActivity : AppCompatActivity() {
@@ -28,8 +26,6 @@ class EditTeamActivity : AppCompatActivity() {
 
         // get the match object using id from intent
         val matchID = intent.getIntExtra(MATCH_INDEX, -1)
-        val matchObject = items[matchID]
-
 
         // Set LayoutManager for RecyclerView
         ui.myListHomePlayer.layoutManager = LinearLayoutManager(this)
@@ -115,12 +111,12 @@ class EditTeamActivity : AppCompatActivity() {
 
                 // Remove the player from the local list
                 players.remove(playerToDelete)
-                ui.myListHomePlayer.adapter?.notifyDataSetChanged()
+                ui.myListAwayPlayer.adapter?.notifyDataSetChanged()
 
                 // Remove the player from Firestore
                 Firebase.firestore.collection("matches")
                     .document(items[matchID].id!!)
-                    .update("home.players", players)
+                    .update("away.players", players)
                     .addOnSuccessListener {
                         Log.d(FIREBASE_TAG, "Successfully deleted player ${playerToDelete.playerName}")
                     }

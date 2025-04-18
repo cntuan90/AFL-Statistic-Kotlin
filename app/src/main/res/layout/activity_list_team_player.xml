@@ -35,6 +35,7 @@
             android:drawableStart="@drawable/delete_icon"
             android:gravity="center"
             android:text=""
+            android:textColorLink="#831F1F"
             android:textSize="14sp" />
 
     </LinearLayout>
