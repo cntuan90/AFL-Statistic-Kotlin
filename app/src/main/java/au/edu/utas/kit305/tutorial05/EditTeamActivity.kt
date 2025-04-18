@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.ViewGroup
 import android.widget.Button
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -74,19 +75,35 @@ class EditTeamActivity : AppCompatActivity() {
 
             // Click button to delete player
             holder.ui.btnDeletePlayer.setOnClickListener {
-                val playerToDelete = players[position]
+                // Show a confirmation dialog before deleting
+                AlertDialog.Builder(holder.ui.root.context).apply {
+                    setTitle("Delete Player")
+                    setMessage("Are you sure you want to delete ${player.playerName}?")
+                    setPositiveButton("Yes") { dialog, _ ->
+                        val playerToDelete = players[position]
 
-                // Remove the player from the local list
-                players.remove(playerToDelete)
-                ui.myListHomePlayer.adapter?.notifyDataSetChanged()
+                        // Remove the player from the local list
+                        players.remove(playerToDelete)
+                        ui.myListAwayPlayer.adapter?.notifyDataSetChanged()
 
-                // Remove the player from Firestore
-                Firebase.firestore.collection("matches")
-                    .document(items[matchID].id!!)
-                    .update("home.players", players)
-                    .addOnSuccessListener {
-                        Log.d(FIREBASE_TAG, "Successfully deleted player ${playerToDelete.playerName}")
+                        // Remove the player from Firestore
+                        Firebase.firestore.collection("matches")
+                            .document(items[matchID].id!!)
+                            .update("home.players", players)
+                            .addOnSuccessListener {
+                                Log.d(FIREBASE_TAG, "Successfully deleted player ${playerToDelete.playerName}")
+                            }
+                        dialog.dismiss()
+
+                        // Update the players on the UI
+                        ui.myListHomePlayer.adapter?.notifyDataSetChanged()
                     }
+                    setNegativeButton("No") { dialog, _ ->
+                        dialog.dismiss()
+                    }
+                    create()
+                    show()
+                }
             }
         }
     }
@@ -125,21 +142,38 @@ class EditTeamActivity : AppCompatActivity() {
 
             // Click button to delete player
             holder.ui.btnDeletePlayer.setOnClickListener {
-                val playerToDelete = players[position]
+                // Show a confirmation dialog before deleting
+                AlertDialog.Builder(holder.ui.root.context).apply {
+                    setTitle("Delete Player")
+                    setMessage("Are you sure you want to delete ${player.playerName}?")
+                    setPositiveButton("Yes") { dialog, _ ->
+                        val playerToDelete = players[position]
 
-                // Remove the player from the local list
-                players.remove(playerToDelete)
-                ui.myListAwayPlayer.adapter?.notifyDataSetChanged()
+                        // Remove the player from the local list
+                        players.remove(playerToDelete)
+                        ui.myListAwayPlayer.adapter?.notifyDataSetChanged()
 
-                // Remove the player from Firestore
-                Firebase.firestore.collection("matches")
-                    .document(items[matchID].id!!)
-                    .update("away.players", players)
-                    .addOnSuccessListener {
-                        Log.d(FIREBASE_TAG, "Successfully deleted player ${playerToDelete.playerName}")
+                        // Remove the player from Firestore
+                        Firebase.firestore.collection("matches")
+                            .document(items[matchID].id!!)
+                            .update("away.players", players)
+                            .addOnSuccessListener {
+                                Log.d(FIREBASE_TAG, "Successfully deleted player ${playerToDelete.playerName}")
+                            }
+                        dialog.dismiss()
+
+                        // Update the players on the UI
+                        ui.myListAwayPlayer.adapter?.notifyDataSetChanged()
                     }
+                    setNegativeButton("No") { dialog, _ ->
+                        dialog.dismiss()
+                    }
+                    create()
+                    show()
+                }
             }
         }
+
     }
 
     override fun onResume() {
