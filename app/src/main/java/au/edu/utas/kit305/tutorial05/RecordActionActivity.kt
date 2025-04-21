@@ -141,7 +141,7 @@ class RecordActionActivity : AppCompatActivity() {
         Log.e("TAG", "status: $status")
 
         // Update UI with loaded data
-        if (status == "Upcoming") {
+        if (status == "New") {
             textViewTime.text = "00:00:00"
         } else {
             updateTime()

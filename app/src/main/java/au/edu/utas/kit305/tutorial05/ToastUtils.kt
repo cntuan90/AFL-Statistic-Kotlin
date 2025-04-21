@@ -7,7 +7,6 @@ import android.view.View
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
-import au.edu.utas.kit305.tutorial05.R
 
 object ToastUtils {
     fun showCustomToast(context: Context, message: String, isWarning: Boolean = false) {

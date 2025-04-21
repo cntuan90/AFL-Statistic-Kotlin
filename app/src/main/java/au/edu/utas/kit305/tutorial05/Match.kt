@@ -7,7 +7,7 @@ class Match(
     var home: Team = Team(),
     var away: Team = Team(),
     var date: String = "",
-    var status: String = "Upcoming", // "Upcoming", "Live", "Ended"
+    var status: String = "New", // "New", "Live", "Ended"
     var currentQuarter: Int = 1,
     var startTime: Long = 0L,
     var lastAction: Action? = null,

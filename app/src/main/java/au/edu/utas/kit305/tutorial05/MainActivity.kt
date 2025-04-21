@@ -1,10 +1,12 @@
 package au.edu.utas.kit305.tutorial05
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.Log
+import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import androidx.core.content.ContextCompat
@@ -15,8 +17,7 @@ import au.edu.utas.kit305.tutorial05.databinding.MyListItemBinding
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 import com.google.firebase.firestore.toObject
-import java.util.ArrayList
-
+import au.edu.utas.kit305.tutorial05.ToastUtils
 
 const val MATCH_INDEX = "Match_Index"
 const val HOME = "Home"
@@ -39,7 +40,7 @@ class MainActivity : AppCompatActivity()
 
 
         ui.lblMatchCount.text = "${items.size} Matches"
-        ui.myList.adapter = MatchAdapter(matches = items)
+        ui.myList.adapter = MatchAdapter(this, matches = items)
 
         //vertical list
         ui.myList.layoutManager = LinearLayoutManager(this)
@@ -82,7 +83,7 @@ class MainActivity : AppCompatActivity()
 
     inner class MatchHolder(var ui: MyListItemBinding) : RecyclerView.ViewHolder(ui.root) {}
 
-    inner class MatchAdapter(private val matches: MutableList<Match>) : RecyclerView.Adapter<MatchHolder>()
+    inner class MatchAdapter(private val context: Context, private val matches: MutableList<Match>) : RecyclerView.Adapter<MatchHolder>()
     {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MainActivity.MatchHolder {
             val ui = MyListItemBinding.inflate(layoutInflater, parent, false)   //inflate a new row from the my_list_item.xml
@@ -99,22 +100,50 @@ class MainActivity : AppCompatActivity()
             holder.ui.txtAwayTeam.text = match.away.name
             holder.ui.txtStatus.text = match.status
 
-            holder.ui.root.setOnClickListener {
-                val i = Intent(holder.ui.root.context, RecordActionActivity::class.java)
-                i.putExtra(MATCH_INDEX, position)
-                startActivity(i)
-            }
+            if (match.status == "New") {
+                holder.ui.root.setOnClickListener {
+                    // Only start the activity if each team has at least 2 players
+                    if (match.home.players.size < 2 || match.away.players.size < 2) {
+                        // Show a message to the user
+                        ToastUtils.showCustomToast(context, "Each team must have at least 2 players", true)
+                        return@setOnClickListener
+                    }
 
-            //Create drawable button
-            val button: Button = holder.ui.btnEditTeam
-            val drawable = ContextCompat.getDrawable(holder.ui.root.context, R.drawable.edit_icon)
-            button.setCompoundDrawablesWithIntrinsicBounds(drawable, null, null, null)
+                    val i = Intent(holder.ui.root.context, RecordActionActivity::class.java)
+                    i.putExtra(MATCH_INDEX, position)
+                    startActivity(i)
+                }
 
-            // Click button to move to EditTeamActivity
-            holder.ui.btnEditTeam.setOnClickListener {
-                val i = Intent(holder.ui.root.context, EditTeamActivity::class.java)
-                i.putExtra(MATCH_INDEX, position)
-                startActivity(i)
+                // Set the text color to blue for "New" status
+                holder.ui.txtStatus.setTextColor(ContextCompat.getColor(holder.ui.root.context, R.color.blue))
+
+                //Create drawable button
+                val button: Button = holder.ui.btnEditTeam
+                val drawable = ContextCompat.getDrawable(holder.ui.root.context, R.drawable.edit_icon)
+                button.setCompoundDrawablesWithIntrinsicBounds(drawable, null, null, null)
+
+                // Click button to move to EditTeamActivity
+                holder.ui.btnEditTeam.setOnClickListener {
+                    val i = Intent(holder.ui.root.context, EditTeamActivity::class.java)
+                    i.putExtra(MATCH_INDEX, position)
+                    startActivity(i)
+                }
+            } else if (match.status == "Live") {
+                holder.ui.root.setOnClickListener {
+                    val i = Intent(holder.ui.root.context, RecordActionActivity::class.java)
+                    i.putExtra(MATCH_INDEX, position)
+                    startActivity(i)
+                }
+
+                holder.ui.txtStatus.setTextColor(ContextCompat.getColor(holder.ui.root.context, R.color.green))
+
+                // Remove the button if the match is live
+                holder.ui.btnEditTeam.visibility = View.GONE
+            } else if (match.status == "Ended") {
+                holder.ui.txtStatus.setTextColor(ContextCompat.getColor(holder.ui.root.context, R.color.black))
+
+                // Remove the button if the match is live
+                holder.ui.btnEditTeam.visibility = View.GONE
             }
         }
     }

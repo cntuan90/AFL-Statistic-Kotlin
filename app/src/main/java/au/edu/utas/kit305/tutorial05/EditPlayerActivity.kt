@@ -3,14 +3,11 @@ package au.edu.utas.kit305.tutorial05
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.util.Log
-import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Spinner
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.recyclerview.widget.RecyclerView
 import au.edu.utas.kit305.tutorial05.databinding.ActivityEditPlayerBinding
-import au.edu.utas.kit305.tutorial05.databinding.ActivityListTeamPlayerBinding
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 import java.util.Locale
@@ -54,28 +51,36 @@ class EditPlayerActivity : AppCompatActivity() {
             // Set the spinner to the team selected
             if (team == HOME) {
                 teamSpinner.setSelection(adapter.getPosition(HOME))
+
+                ui.txtPlayerName.setText(items[matchID].home.players[playerIndex].playerName)
+                // Format the position number according to locale settings
+                ui.txtPositionNumber.setText(String.format(Locale.getDefault(), "%d", items[matchID].home.players[playerIndex].positionNumber))
             } else if (team == AWAY) {
                 teamSpinner.setSelection(adapter.getPosition(AWAY))
+
+                ui.txtPlayerName.setText(items[matchID].away.players[playerIndex].playerName)
+                // Format the position number according to locale settings
+                ui.txtPositionNumber.setText(String.format(Locale.getDefault(), "%d", items[matchID].away.players[playerIndex].positionNumber))
             }
             // Disable the spinner if team is not null
             teamSpinner.isEnabled = false
         } else {
             // Update title to Add Player
             ui.txtEditPlayer.text = "ADD PLAYER"
-
+            teamSpinner.setSelection(adapter.getPosition(HOME))
             teamSpinner.isEnabled = true
         }
 
-        // Set text to fields based on player object and team
-        if (team == HOME) {
-            ui.txtPlayerName.setText(items[matchID].home.players[playerIndex].playerName)
-            // Format the position number according to locale settings
-            ui.txtPositionNumber.setText(String.format(Locale.getDefault(), "%d", items[matchID].home.players[playerIndex].positionNumber))
-        } else if (team == AWAY) {
-            ui.txtPlayerName.setText(items[matchID].away.players[playerIndex].playerName)
-            // Format the position number according to locale settings
-            ui.txtPositionNumber.setText(String.format(Locale.getDefault(), "%d", items[matchID].away.players[playerIndex].positionNumber))
-        }
+//        // Set text to fields based on player object and team
+//        if (team == HOME) {
+//            ui.txtPlayerName.setText(items[matchID].home.players[playerIndex].playerName)
+//            // Format the position number according to locale settings
+//            ui.txtPositionNumber.setText(String.format(Locale.getDefault(), "%d", items[matchID].home.players[playerIndex].positionNumber))
+//        } else if (team == AWAY) {
+//            ui.txtPlayerName.setText(items[matchID].away.players[playerIndex].playerName)
+//            // Format the position number according to locale settings
+//            ui.txtPositionNumber.setText(String.format(Locale.getDefault(), "%d", items[matchID].away.players[playerIndex].positionNumber))
+//        }
 
         val matchObject = items[matchID]
         val db = Firebase.firestore
@@ -88,9 +93,11 @@ class EditPlayerActivity : AppCompatActivity() {
             // Check if the position number already exists in the team except for the current player
             val positionNumberExists = if (selectedTeam == HOME) {
                 Log.e(FIREBASE_TAG, "Home Team: ${ui.txtPositionNumber.text.toString().toInt()}")
-                matchObject.home.players.any { it.positionNumber == ui.txtPositionNumber.text.toString().toInt() && it != matchObject.home.players[playerIndex] }
+                matchObject.home.players.any { it.positionNumber == ui.txtPositionNumber.text.toString().toInt()}
+//                matchObject.home.players.any { it.positionNumber == ui.txtPositionNumber.text.toString().toInt() && it != matchObject.home.players[playerIndex] }
             } else if (selectedTeam == AWAY) {
-                matchObject.away.players.any { it.positionNumber == ui.txtPositionNumber.text.toString().toInt() && it != matchObject.away.players[playerIndex] }
+                matchObject.away.players.any { it.positionNumber == ui.txtPositionNumber.text.toString().toInt()}
+//                matchObject.away.players.any { it.positionNumber == ui.txtPositionNumber.text.toString().toInt() && it != matchObject.away.players[playerIndex] }
             } else {
                 false
             }
