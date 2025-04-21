@@ -21,6 +21,7 @@ import com.google.firebase.firestore.firestore
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.Date
+import au.edu.utas.kit305.tutorial05.ToastUtils
 
 class RecordActionActivity : AppCompatActivity() {
     private lateinit var ui: ActivityRecordActionBinding
@@ -33,7 +34,7 @@ class RecordActionActivity : AppCompatActivity() {
     private var quarter = 1
     private var startTime = 0L
     private var lastAction: Action? = null
-
+    private var isMatchStarted = false
 
     @SuppressLint("SimpleDateFormat")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -101,7 +102,7 @@ class RecordActionActivity : AppCompatActivity() {
             if (lastAction?.action == "kick") {
                 recordAction("goal", matchID)
             } else {
-                showCustomToast("Goal can only be recorded after a Kick" , true)
+                ToastUtils.showCustomToast(this,"Goal can only be recorded after a Kick" , true)
             }
         }
 
@@ -109,13 +110,20 @@ class RecordActionActivity : AppCompatActivity() {
             if (lastAction?.action == "kick" || lastAction?.action == "hand") {
                 recordAction("behind", matchID)
             } else {
-                showCustomToast("Behind can only be recorded after a Kick or a Handball", true)
+                ToastUtils.showCustomToast(this,"Behind can only be recorded after a Kick or a Handball", true)
             }
         }
     }
     private fun recordAction(actionType: String, matchID: Int) {
+        // Check if the match has started
+        if (!isMatchStarted) {
+            ToastUtils.showCustomToast(this,"Please start the match before recording actions", true)
+            return
+        }
+
+        // Check if a player is selected from either team
         if (selectedPositionHomeTeam == RecyclerView.NO_POSITION && selectedPositionAwayTeam == RecyclerView.NO_POSITION) {
-            showCustomToast("Please select a player to record the action", true)
+            ToastUtils.showCustomToast(this,"Please select a player to record the action", true)
             return
         }
 
@@ -155,13 +163,13 @@ class RecordActionActivity : AppCompatActivity() {
             .addOnSuccessListener {
                 Log.d("RecordActionActivity", "Action recorded: $action")
                 when (actionType) {
-                    "kick" -> showCustomToast("Kick action recorded successfully")
-                    "hand" -> showCustomToast("Handball action recorded successfully")
-                    "mark" -> showCustomToast("Mark action recorded successfully")
-                    "tackle" -> showCustomToast("Tackle action recorded successfully")
-                    "goal" -> showCustomToast("Goal recorded successfully")
-                    "behind" -> showCustomToast("Behind recorded successfully")
-                    else -> showCustomToast("Action recorded successfully")
+                    "kick" -> ToastUtils.showCustomToast(this,"Kick action recorded successfully")
+                    "hand" -> ToastUtils.showCustomToast(this,"Handball action recorded successfully")
+                    "mark" -> ToastUtils.showCustomToast(this,"Mark action recorded successfully")
+                    "tackle" -> ToastUtils.showCustomToast(this,"Tackle action recorded successfully")
+                    "goal" -> ToastUtils.showCustomToast(this,"Goal recorded successfully")
+                    "behind" -> ToastUtils.showCustomToast(this,"Behind recorded successfully")
+                    else -> ToastUtils.showCustomToast(this,"Action recorded successfully")
                 }
             }
             .addOnFailureListener { e ->
@@ -171,30 +179,32 @@ class RecordActionActivity : AppCompatActivity() {
         lastAction = action
     }
 
-    private fun showCustomToast(message: String, isWarning: Boolean = false) {
-        val inflater = layoutInflater
-        val layout: View = inflater.inflate(R.layout.custom_toast, findViewById(R.id.custom_toast_container))
-
-        val text: TextView = layout.findViewById(R.id.toast_text)
-        text.text = message
-        val backgroundColor = if (isWarning) {
-            ContextCompat.getColor(this, android.R.color.holo_red_light)
-        } else {
-            ContextCompat.getColor(this, android.R.color.holo_green_light)
-        }
-        layout.setBackgroundColor(backgroundColor)
-
-        val toast = Toast(this)
-        toast.duration = Toast.LENGTH_SHORT
-        toast.view = layout
-        toast.setGravity(Gravity.TOP or Gravity.END, 0, 0)
-        toast.show()
-    }
+//    private fun showCustomToast(message: String, isWarning: Boolean = false) {
+//        val inflater = layoutInflater
+//        val layout: View = inflater.inflate(R.layout.custom_toast, findViewById(R.id.custom_toast_container))
+//
+//        val text: TextView = layout.findViewById(R.id.toast_text)
+//        text.text = message
+//        val backgroundColor = if (isWarning) {
+//            ContextCompat.getColor(this, android.R.color.holo_red_light)
+//        } else {
+//            ContextCompat.getColor(this, android.R.color.holo_green_light)
+//        }
+//        layout.setBackgroundColor(backgroundColor)
+//
+//        val toast = Toast(this)
+//        toast.duration = Toast.LENGTH_SHORT
+//        toast.view = layout
+//        toast.setGravity(Gravity.TOP or Gravity.END, 0, 0)
+//        toast.show()
+//    }
 
 
     private fun startMatch() {
         startTime = System.currentTimeMillis()
         handler.post(runnable)
+        isMatchStarted = true
+        ToastUtils.showCustomToast(this,"Match started successfully. Quarter $quarter has started", false)
     }
 
     private fun endQuarter() {
