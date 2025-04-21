@@ -17,7 +17,7 @@
             android:layout_height="wrap_content"
             android:text="TextView"
             android:textAppearance="@style/TextAppearance.AppCompat.Large"
-            android:textSize="20sp" />
+            android:textSize="30sp" />
 
         <TextView
             android:id="@+id/txtPlayerName"
@@ -25,12 +25,12 @@
             android:layout_height="wrap_content"
             android:text="TextView"
             android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-            android:textSize="20sp" />
+            android:textSize="30sp" />
 
         <Button
             android:id="@+id/btnDeletePlayer"
             android:layout_width="50dp"
-            android:layout_height="wrap_content"
+            android:layout_height="77dp"
             android:layout_weight="1"
             android:drawableStart="@drawable/delete_icon"
             android:gravity="center"
