@@ -10,43 +10,46 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="horizontal"
-        android:padding="8dp">
+        android:paddingEnd="2dp"
+        android:paddingRight="2dp">
 
         <TextView
             android:id="@+id/txtHomeTeam"
-            android:layout_width="110dp"
+            android:layout_width="140dp"
             android:layout_height="wrap_content"
             android:text="TextView"
+            android:textAlignment="center"
             android:textAppearance="@style/TextAppearance.AppCompat.Large"
-            android:textSize="20sp" />
+            android:textSize="28sp" />
 
         <TextView
             android:id="@+id/txtAwayTeam"
-            android:layout_width="110dp"
+            android:layout_width="140dp"
             android:layout_height="wrap_content"
             android:text="TextView"
+            android:textAlignment="center"
             android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-            android:textSize="20sp" />
+            android:textSize="28sp" />
 
         <TextView
             android:id="@+id/txtStatus"
-            android:layout_width="80dp"
+            android:layout_width="60dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="TextView"
+            android:textAlignment="center"
             android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-            android:textSize="14sp" />
+            android:textSize="22sp" />
 
         <Button
             android:id="@+id/btnEditTeam"
             android:layout_width="50dp"
-            android:layout_height="60dp"
+            android:layout_height="70dp"
             android:layout_weight="1"
             android:drawableStart="@drawable/edit_icon"
-            android:textSize="14sp"
             android:gravity="center"
             android:text=""
-            />
+            android:textSize="14sp" />
 
     </LinearLayout>
 
