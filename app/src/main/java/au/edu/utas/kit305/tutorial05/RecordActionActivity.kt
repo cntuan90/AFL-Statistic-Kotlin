@@ -1,24 +1,32 @@
 package au.edu.utas.kit305.tutorial05
 
 import android.annotation.SuppressLint
-import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
 import android.util.Log
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import au.edu.utas.kit305.tutorial05.databinding.ActivityRecordActionBinding
 import au.edu.utas.kit305.tutorial05.databinding.ActivityListTeamPlayerBinding
+import java.text.SimpleDateFormat
 import java.util.Locale
+import java.util.Date
 
 class RecordActionActivity : AppCompatActivity() {
     private lateinit var ui: ActivityRecordActionBinding
     private var selectedPositionHomeTeam = RecyclerView.NO_POSITION
     private var selectedPositionAwayTeam = RecyclerView.NO_POSITION
     private var selectedTeam: String? = null
+    private lateinit var textViewTime: TextView
+    private val handler = Handler()
+    private lateinit var runnable: Runnable
+    private var quarter = 1
+    private var startTime = 0L
 
     @SuppressLint("SimpleDateFormat")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,8 +34,29 @@ class RecordActionActivity : AppCompatActivity() {
         ui = ActivityRecordActionBinding.inflate(layoutInflater)
         setContentView(ui.root)
 
+        textViewTime = findViewById(R.id.textViewTime)
+
+        runnable = object : Runnable {
+            override fun run() {
+                updateTime()
+                handler.postDelayed(this, 1000) // Update every second
+            }
+        }
+
+        ui.btnStartMatch.setOnClickListener {
+            startMatch()
+        }
+
+        ui.btnEndQuarter.setOnClickListener {
+            endQuarter()
+        }
+
         // get the match object using id from intent
         val matchID = intent.getIntExtra(MATCH_INDEX, -1)
+
+        // Update home team and away team names
+        ui.txtHomeTeamName.text = items[matchID].home.name
+        ui.txtAwayTeamName.text = items[matchID].away.name
 
         // Set LayoutManager for RecyclerView
         ui.myHomePlayerActionPage.layoutManager = LinearLayoutManager(this)
@@ -47,6 +76,36 @@ class RecordActionActivity : AppCompatActivity() {
         ui.btnKick.setOnClickListener {
             // Create a new action
         }
+
+        ui.btnHand.setOnClickListener {
+            // Create a new action
+        }
+    }
+
+    private fun startMatch() {
+        startTime = System.currentTimeMillis()
+        handler.post(runnable)
+    }
+
+    private fun endQuarter() {
+        handler.removeCallbacks(runnable)
+        textViewTime.text = "00:00:00"
+        quarter += 1
+        Log.d("RecordActionActivity", "Quarter: $quarter")
+    }
+
+    private fun updateTime() {
+        val elapsedTime = System.currentTimeMillis() - startTime
+        val seconds = (elapsedTime / 1000) % 60
+        val minutes = (elapsedTime / (1000 * 60)) % 60
+        val hours = (elapsedTime / (1000 * 60 * 60)) % 24
+        val timeString = String.format(Locale.getDefault(), "%02d:%02d:%02d", hours, minutes, seconds)
+        textViewTime.text = timeString
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        handler.removeCallbacks(runnable)
     }
 
     // Create Home Team Holder to hold the home team players
@@ -180,4 +239,5 @@ class RecordActionActivity : AppCompatActivity() {
         ui.myHomePlayerActionPage.adapter?.notifyDataSetChanged() // Without a more complicated set-up, we can't be more specific than "dataset changed"
         ui.myAwayPlayerActionPage.adapter?.notifyDataSetChanged() // Without a more complicated set-up, we can't be more specific than "dataset changed"
     }
+
 }

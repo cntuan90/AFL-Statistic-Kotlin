@@ -8,23 +8,25 @@
     tools:context=".RecordActionActivity">
 
     <TextView
-        android:id="@+id/textView"
+        android:id="@+id/textViewTime"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/action_recording"
-        android:textSize="24sp"
+        android:layout_marginTop="164dp"
+        android:text="00:00:00"
+        android:textSize="19sp"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.498"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
-        android:id="@+id/textView4"
+        android:id="@+id/txtHomeTeamName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="10dp"
         android:text="@string/home_team"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/textView" />
+        app:layout_constraintTop_toBottomOf="@+id/btnStartMatch" />
 
     <ScrollView
         android:id="@+id/scrollViewHomePlayer"
@@ -33,7 +35,7 @@
         android:layout_marginTop="10dp"
         app:layout_constraintBottom_toTopOf="@+id/btnKick"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/textView4">
+        app:layout_constraintTop_toBottomOf="@+id/txtHomeTeamName">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/myHomePlayerActionPage"
@@ -42,13 +44,13 @@
     </ScrollView>
 
     <TextView
-        android:id="@+id/textView8"
+        android:id="@+id/txtAwayTeamName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="10dp"
         android:text="@string/away_team"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/textView" />
+        app:layout_constraintTop_toBottomOf="@+id/btnEndQuarter" />
 
     <ScrollView
         android:id="@+id/scrollViewAwayPlayer"
@@ -57,7 +59,7 @@
         android:layout_marginTop="10dp"
         app:layout_constraintBottom_toTopOf="@+id/btnMark"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/textView8">
+        app:layout_constraintTop_toBottomOf="@+id/txtAwayTeamName">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/myAwayPlayerActionPage"
@@ -104,6 +106,19 @@
         app:layout_constraintWidth_percent="0.33" />
 
     <Button
+        android:id="@+id/btnStartMatch"
+        android:layout_width="0dp"
+        android:layout_height="80dp"
+        android:layout_marginTop="1dp"
+        android:background="@drawable/square_button"
+        android:backgroundTint="#3483BC"
+        android:text="START MATCH"
+        android:textSize="19sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/btnEndQuarter"
+        app:layout_constraintWidth_percent="0.33" />
+
+    <Button
         android:id="@+id/btnHand"
         android:layout_width="0dp"
         android:layout_height="80dp"
@@ -115,6 +130,48 @@
         app:layout_constraintBottom_toTopOf="@+id/btnGoal"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintWidth_percent="0.33" />
+
+    <Button
+        android:id="@+id/btnEndQuarter"
+        android:layout_width="0dp"
+        android:layout_height="80dp"
+        android:layout_marginTop="1dp"
+        android:background="@drawable/square_button"
+        android:backgroundTint="#3483BC"
+        android:text="END QUARTER"
+        android:textSize="19sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.501"
+        app:layout_constraintStart_toStartOf="@+id/btnStartMatch"
+        app:layout_constraintTop_toBottomOf="@+id/btnViewStats"
+        app:layout_constraintWidth_percent="0.33" />
+
+    <Button
+        android:id="@+id/btnViewStats"
+        android:layout_width="0dp"
+        android:layout_height="80dp"
+        android:background="@drawable/square_button"
+        android:backgroundTint="#3483BC"
+        android:text="VIEW STATS"
+        android:textSize="19sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.501"
+        app:layout_constraintStart_toStartOf="@+id/btnStartMatch"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_percent="0.33" />
+
+    <Button
+        android:id="@+id/btnEndMatch"
+        android:layout_width="0dp"
+        android:layout_height="80dp"
+        android:layout_marginTop="1dp"
+        android:background="@drawable/square_button"
+        android:backgroundTint="#3483BC"
+        android:text="END MATCH"
+        android:textSize="19sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/btnEndQuarter"
         app:layout_constraintWidth_percent="0.33" />
 
     <Button
