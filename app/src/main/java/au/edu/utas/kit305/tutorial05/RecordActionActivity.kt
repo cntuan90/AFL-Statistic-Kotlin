@@ -4,8 +4,6 @@ import android.annotation.SuppressLint
 import android.os.Bundle
 import android.os.Handler
 import android.util.Log
-import android.view.Gravity
-import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
@@ -18,7 +16,6 @@ import au.edu.utas.kit305.tutorial05.databinding.ActivityListTeamPlayerBinding
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 import java.util.Locale
-import java.util.Date
 
 class RecordActionActivity : AppCompatActivity() {
     private lateinit var ui: ActivityRecordActionBinding
@@ -28,7 +25,7 @@ class RecordActionActivity : AppCompatActivity() {
     private lateinit var textViewTime: TextView
     private val handler = Handler()
     private var status: String? = null
-    private var quarter = 1
+    private var currentQuarter = 1
     private var startTime = 0L
     private var lastAction: Action? = null
     private var matchStarted = false
@@ -104,19 +101,26 @@ class RecordActionActivity : AppCompatActivity() {
             recordAction("tackle", matchID)
         }
 
+        // Handle goal and behind actions
+        val player = if (selectedTeam == HOME && selectedPositionHomeTeam != RecyclerView.NO_POSITION) {
+            matchObject.home.players[selectedPositionHomeTeam]
+        } else if (selectedTeam == AWAY && selectedPositionAwayTeam != RecyclerView.NO_POSITION) {
+            matchObject.away.players[selectedPositionAwayTeam]
+        } else {
+            null
+        }
         ui.btnGoal.setOnClickListener {
-            if (lastAction?.action == "kick" && lastAction?.player_position == selectedPositionHomeTeam && selectedTeam == HOME) {
+            if (lastAction?.action == "kick" && lastAction?.player_position == player?.positionNumber && lastAction?.actionTeam == selectedTeam) {
                 recordAction("goal", matchID)
             } else {
-                ToastUtils.showCustomToast(this,"Goal can only be recorded after a Kick" , true)
+                ToastUtils.showCustomToast(this,"Goal can only be recorded after a Kick with a same player in a same team!" , true)
             }
         }
-
         ui.btnBehind.setOnClickListener {
-            if (lastAction?.action == "kick" || lastAction?.action == "hand") {
+            if ((lastAction?.action == "kick" || lastAction?.action == "hand") && lastAction?.player_position == player?.positionNumber && lastAction?.actionTeam == selectedTeam) {
                 recordAction("behind", matchID)
             } else {
-                ToastUtils.showCustomToast(this,"Behind can only be recorded after a Kick or a Handball", true)
+                ToastUtils.showCustomToast(this,"Behind can only be recorded after a Kick or a Handball with a same player in a same team!", true)
             }
         }
     }
@@ -124,7 +128,7 @@ class RecordActionActivity : AppCompatActivity() {
     // Load match data from Firestore
     private fun loadMatchData() {
         // Update UI elements with matchObject data
-        quarter = matchObject.quarter
+        currentQuarter = matchObject.currentQuarter
         startTime = matchObject.startTime
         lastAction = matchObject.lastAction
         matchStarted = matchObject.matchStarted
@@ -132,7 +136,7 @@ class RecordActionActivity : AppCompatActivity() {
         status = matchObject.status
 
         Log.e("TAG", "Match started at: $matchStarted")
-        Log.e("TAG", "Quarter: $quarter")
+        Log.e("TAG", "Quarter: $currentQuarter")
         Log.e("TAG", "Start time: $startTime")
         Log.e("TAG", "status: $status")
 
@@ -150,11 +154,26 @@ class RecordActionActivity : AppCompatActivity() {
             ui.btnStartEndQuarter.text = "START MATCH"
         }
 
-        if (quarter > 3) {
+        if (currentQuarter > 3) {
             ui.textQuarter.text = "Final"
         } else {
-            ui.textQuarter.text = "Q$quarter"
+            ui.textQuarter.text = "Q$currentQuarter"
         }
+
+        calculateScore()
+    }
+
+    @SuppressLint("SetTextI18n")
+    private fun calculateScore() {
+        // Calculate the score based on the actions recorded
+        val homeGoals = matchObject.home.actions.count { it.action == "goal" }
+        val homeBehinds = matchObject.home.actions.count { it.action == "behind" }
+        val awayGoals = matchObject.away.actions.count { it.action == "goal" }
+        val awayBehinds = matchObject.away.actions.count { it.action == "behind" }
+
+        // Render the total score based on format "goal . behind . (total)"
+        ui.txtHomeTeamScore.text = "${homeGoals} . ${homeBehinds} (${homeGoals * 6 + homeBehinds})"
+        ui.txtAwayTeamScore.text = "${awayGoals} . ${awayBehinds} (${awayGoals * 6 + awayBehinds})"
     }
 
     // Record the action for the selected player
@@ -185,6 +204,8 @@ class RecordActionActivity : AppCompatActivity() {
 
         val action = Action(
             action = actionType,
+            actionTeam = selectedTeam!!,
+            actionQuarter = currentQuarter,
             time = timeString,
             player_name = selectedPlayer.playerName,
             player_position = selectedPlayer.positionNumber
@@ -232,7 +253,7 @@ class RecordActionActivity : AppCompatActivity() {
         handler.post(runnable)
         matchStarted = true
         ui.btnStartEndQuarter.text = "END QUARTER"
-        ToastUtils.showCustomToast(this, "Match started successfully. Quarter $quarter has started", false)
+        ToastUtils.showCustomToast(this, "Match started successfully. Quarter $currentQuarter has started", false)
         saveMatchData()
     }
 
@@ -240,15 +261,19 @@ class RecordActionActivity : AppCompatActivity() {
     private fun endQuarter() {
         handler.removeCallbacks(runnable)
         textViewTime.text = "00:00:00"
-        quarter += 1
+        currentQuarter += 1
         matchStarted = false
+        lastAction = null
+        selectedTeam = null
+        selectedPositionHomeTeam = RecyclerView.NO_POSITION
+
         ui.btnStartEndQuarter.text = "START MATCH"
-        if (quarter > 3) {
+        if (currentQuarter > 3) {
             ui.textQuarter.text = "Final"
         } else {
-            ui.textQuarter.text = "Q$quarter"
+            ui.textQuarter.text = "Q$currentQuarter"
         }
-        ToastUtils.showCustomToast(this, "Quarter $quarter has ended", false)
+        ToastUtils.showCustomToast(this, "Quarter $currentQuarter has ended", false)
         saveMatchData()
     }
 
@@ -278,7 +303,7 @@ class RecordActionActivity : AppCompatActivity() {
         Firebase.firestore.collection("matches")
             .document(matchObject.id!!)
             .update(
-                "quarter", quarter,
+                "currentQuarter", currentQuarter,
                 "startTime", startTime,
                 "status", status,
                 "matchStarted", matchStarted,

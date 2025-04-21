@@ -8,7 +8,7 @@ class Match(
     var away: Team = Team(),
     var date: String = "",
     var status: String = "Upcoming", // "Upcoming", "Live", "Ended"
-    var quarter: Int = 1,
+    var currentQuarter: Int = 1,
     var startTime: Long = 0L,
     var lastAction: Action? = null,
     var matchStarted: Boolean = false,
@@ -29,6 +29,7 @@ data class Player(
 
 data class Action(
     var action: String = "",
+    var actionTeam: String = "",
     var time: String = "",
     var player_name: String = "",
     var player_position: Int = 0,
