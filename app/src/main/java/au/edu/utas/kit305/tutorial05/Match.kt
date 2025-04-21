@@ -24,7 +24,7 @@ data class Player(
 
 data class Action(
     var action: String = "",
-    var dateTime: String = "",
+    var time: String = "",
     var player_name: String = "",
     var player_position: Int = 0,
 )

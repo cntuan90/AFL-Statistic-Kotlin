@@ -4,15 +4,20 @@ import android.annotation.SuppressLint
 import android.os.Bundle
 import android.os.Handler
 import android.util.Log
+import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import au.edu.utas.kit305.tutorial05.databinding.ActivityRecordActionBinding
 import au.edu.utas.kit305.tutorial05.databinding.ActivityListTeamPlayerBinding
+import com.google.firebase.Firebase
+import com.google.firebase.firestore.firestore
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.Date
@@ -27,6 +32,8 @@ class RecordActionActivity : AppCompatActivity() {
     private lateinit var runnable: Runnable
     private var quarter = 1
     private var startTime = 0L
+    private var lastAction: Action? = null
+
 
     @SuppressLint("SimpleDateFormat")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -73,14 +80,117 @@ class RecordActionActivity : AppCompatActivity() {
         ui.myHomePlayerActionPage.adapter = homeTeamAdapter
         ui.myAwayPlayerActionPage.adapter = awayTeamAdapter
 
+
         ui.btnKick.setOnClickListener {
-            // Create a new action
+            recordAction("kick", matchID)
         }
 
         ui.btnHand.setOnClickListener {
-            // Create a new action
+            recordAction("hand", matchID)
+        }
+
+        ui.btnMark.setOnClickListener {
+            recordAction("mark", matchID)
+        }
+
+        ui.btnTackle.setOnClickListener {
+            recordAction("tackle", matchID)
+        }
+
+        ui.btnGoal.setOnClickListener {
+            if (lastAction?.action == "kick") {
+                recordAction("goal", matchID)
+            } else {
+                showCustomToast("Goal can only be recorded after a Kick" , true)
+            }
+        }
+
+        ui.btnBehind.setOnClickListener {
+            if (lastAction?.action == "kick" || lastAction?.action == "hand") {
+                recordAction("behind", matchID)
+            } else {
+                showCustomToast("Behind can only be recorded after a Kick or a Handball", true)
+            }
         }
     }
+    private fun recordAction(actionType: String, matchID: Int) {
+        if (selectedPositionHomeTeam == RecyclerView.NO_POSITION && selectedPositionAwayTeam == RecyclerView.NO_POSITION) {
+            showCustomToast("Please select a player to record the action", true)
+            return
+        }
+
+        val elapsedTime = System.currentTimeMillis() - startTime
+        val seconds = (elapsedTime / 1000) % 60
+        val minutes = (elapsedTime / (1000 * 60)) % 60
+        val hours = (elapsedTime / (1000 * 60 * 60)) % 24
+        val timeString = String.format(Locale.getDefault(), "%02d:%02d:%02d", hours, minutes, seconds)
+
+        val selectedPlayer = if (selectedTeam == HOME) {
+            items[matchID].home.players[selectedPositionHomeTeam]
+        } else {
+            items[matchID].away.players[selectedPositionAwayTeam]
+        }
+
+        val action = Action(
+            action = actionType,
+            time = timeString,
+            player_name = selectedPlayer.playerName,
+            player_position = selectedPlayer.positionNumber
+        )
+
+        // Add the action to the player's actions list
+        if (selectedTeam == HOME) {
+            items[matchID].home.actions.add(action)
+        } else {
+            items[matchID].away.actions.add(action)
+        }
+
+        // Update the Firestore document
+        val matchObject = items[matchID]
+        val db = Firebase.firestore
+        val matchesCollection = db.collection("matches")
+
+        matchesCollection.document(matchObject.id!!)
+            .update(if (selectedTeam == HOME) "home.actions" else "away.actions", if (selectedTeam == HOME) matchObject.home.actions else matchObject.away.actions)
+            .addOnSuccessListener {
+                Log.d("RecordActionActivity", "Action recorded: $action")
+                when (actionType) {
+                    "kick" -> showCustomToast("Kick action recorded successfully")
+                    "hand" -> showCustomToast("Handball action recorded successfully")
+                    "mark" -> showCustomToast("Mark action recorded successfully")
+                    "tackle" -> showCustomToast("Tackle action recorded successfully")
+                    "goal" -> showCustomToast("Goal recorded successfully")
+                    "behind" -> showCustomToast("Behind recorded successfully")
+                    else -> showCustomToast("Action recorded successfully")
+                }
+            }
+            .addOnFailureListener { e ->
+                Log.w("RecordActionActivity", "Error recording action", e)
+            }
+
+        lastAction = action
+    }
+
+    private fun showCustomToast(message: String, isWarning: Boolean = false) {
+        val inflater = layoutInflater
+        val layout: View = inflater.inflate(R.layout.custom_toast, findViewById(R.id.custom_toast_container))
+
+        val text: TextView = layout.findViewById(R.id.toast_text)
+        text.text = message
+        val backgroundColor = if (isWarning) {
+            ContextCompat.getColor(this, android.R.color.holo_red_light)
+        } else {
+            ContextCompat.getColor(this, android.R.color.holo_green_light)
+        }
+        layout.setBackgroundColor(backgroundColor)
+
+        val toast = Toast(this)
+        toast.duration = Toast.LENGTH_SHORT
+        toast.view = layout
+        toast.setGravity(Gravity.TOP or Gravity.END, 0, 0)
+        toast.show()
+    }
+
 
     private fun startMatch() {
         startTime = System.currentTimeMillis()
