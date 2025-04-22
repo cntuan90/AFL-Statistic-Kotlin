@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.ArrayAdapter
 import android.widget.Spinner
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import au.edu.utas.kit305.tutorial05.databinding.ActivityEditPlayerBinding
 import com.google.firebase.Firebase
@@ -114,13 +113,13 @@ class EditPlayerActivity : AppCompatActivity() {
             // Check user input
             if (playerName.isEmpty()) {
                 ui.txtPlayerName.error = "This field is required"
-                Toast.makeText(this, "Please enter the home team name", Toast.LENGTH_SHORT).show()
+                ToastUtils.showCustomToast(this, "Please enter the home team name", true)
             } else if (positionNumber < 0) {
                 ui.txtPositionNumber.error = "This field is required"
-                Toast.makeText(this, "Please enter the away team name", Toast.LENGTH_SHORT).show()
+                ToastUtils.showCustomToast(this, "Please enter the away team name", true)
             } else if (positionNumberExists) {
                 ui.txtPositionNumber.error = "This position number already exists in the team"
-                Toast.makeText(this, "This position number already exists in the team", Toast.LENGTH_SHORT).show()
+                ToastUtils.showCustomToast(this, "This position number already exists in the team", true)
             } else {
                 // Check condition to add new player or update player based on team variable
                 if (team != null) { // if team is not null, update the player

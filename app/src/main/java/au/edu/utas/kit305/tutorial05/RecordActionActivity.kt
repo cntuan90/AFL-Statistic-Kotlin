@@ -143,11 +143,10 @@ class RecordActionActivity : AppCompatActivity() {
         // Update UI with loaded data
         if (status == "New") {
             textViewTime.text = "00:00:00"
-        } else {
-            updateTime()
         }
 
         if (matchStarted) {
+            updateTime()
             handler.post(runnable)
             ui.btnStartEndQuarter.text = "END QUARTER"
         } else {
@@ -253,12 +252,20 @@ class RecordActionActivity : AppCompatActivity() {
         handler.post(runnable)
         matchStarted = true
         ui.btnStartEndQuarter.text = "END QUARTER"
-        ToastUtils.showCustomToast(this, "Match started successfully. Quarter $currentQuarter has started", false)
+
+        ToastUtils.showCustomToast(this, "Quarter $currentQuarter has started", false)
         saveMatchData()
     }
 
     // End the current quarter
     private fun endQuarter() {
+        ToastUtils.showCustomToast(this, "Quarter $currentQuarter has ended", false)
+
+        if (currentQuarter > 3) {
+            endMatch()
+            return
+        }
+
         handler.removeCallbacks(runnable)
         textViewTime.text = "00:00:00"
         currentQuarter += 1
@@ -273,7 +280,6 @@ class RecordActionActivity : AppCompatActivity() {
         } else {
             ui.textQuarter.text = "Q$currentQuarter"
         }
-        ToastUtils.showCustomToast(this, "Quarter $currentQuarter has ended", false)
         saveMatchData()
     }
 
