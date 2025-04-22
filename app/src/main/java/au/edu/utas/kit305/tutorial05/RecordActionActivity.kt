@@ -102,8 +102,6 @@ class RecordActionActivity : AppCompatActivity() {
         }
 
         // Handle goal and behind actions
-
-
         ui.btnGoal.setOnClickListener {
             val player = if (selectedTeam == HOME && selectedPositionHomeTeam != RecyclerView.NO_POSITION) {
                 matchObject.home.players[selectedPositionHomeTeam]
@@ -113,17 +111,15 @@ class RecordActionActivity : AppCompatActivity() {
                 null
             }
 
-            Log.e("TAG", "Last action: ${lastAction?.action}")
-            Log.e("TAG", "lastAction position: ${lastAction?.positionNumber}")
-            Log.e("TAG", "lastAction team: ${lastAction?.actionTeam}")
-            Log.e("TAG", "Selected team: $selectedTeam")
-            Log.e("TAG", "Player position number: ${player?.positionNumber}")
             // Check if the last action was a kick and the player is the same
             if (lastAction?.action == "kick" && lastAction?.positionNumber == player?.positionNumber && lastAction?.actionTeam == selectedTeam) {
                 recordAction("goal", matchID)
             } else {
                 ToastUtils.showCustomToast(this,"Goal can only be recorded after a Kick with a same player in a same team!" , true)
             }
+
+            // Update the score after recording the goal
+            calculateScore()
         }
         ui.btnBehind.setOnClickListener {
             val player = if (selectedTeam == HOME && selectedPositionHomeTeam != RecyclerView.NO_POSITION) {
@@ -139,6 +135,9 @@ class RecordActionActivity : AppCompatActivity() {
             } else {
                 ToastUtils.showCustomToast(this,"Behind can only be recorded after a Kick or a Handball with a same player in a same team!", true)
             }
+
+            // Update the score after recording the behind
+            calculateScore()
         }
     }
 
@@ -149,7 +148,7 @@ class RecordActionActivity : AppCompatActivity() {
         startTime = matchObject.startTime
         lastAction = matchObject.lastAction
         matchStarted = matchObject.matchStarted
-        selectedTeam = matchObject.selectedTeam
+//        selectedTeam = matchObject.selectedTeam
         status = matchObject.status
 
         Log.e("TAG", "Match started at: $matchStarted")
@@ -190,6 +189,18 @@ class RecordActionActivity : AppCompatActivity() {
         // Render the total score based on format "goal . behind . (total)"
         ui.txtHomeTeamScore.text = "${homeGoals} . ${homeBehinds} (${homeGoals * 6 + homeBehinds})"
         ui.txtAwayTeamScore.text = "${awayGoals} . ${awayBehinds} (${awayGoals * 6 + awayBehinds})"
+
+        // Highlight the winning team
+        if (homeGoals * 6 + homeBehinds > awayGoals * 6 + awayBehinds) {
+            ui.txtHomeTeamScore.setTextColor(ContextCompat.getColor(this, R.color.green))
+            ui.txtAwayTeamScore.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
+        } else if (homeGoals * 6 + homeBehinds < awayGoals * 6 + awayBehinds) {
+            ui.txtHomeTeamScore.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
+            ui.txtAwayTeamScore.setTextColor(ContextCompat.getColor(this, R.color.green))
+        } else {
+            ui.txtHomeTeamScore.setTextColor(ContextCompat.getColor(this, R.color.black))
+            ui.txtAwayTeamScore.setTextColor(ContextCompat.getColor(this, R.color.black))
+        }
     }
 
     // Record the action for the selected player
@@ -331,7 +342,7 @@ class RecordActionActivity : AppCompatActivity() {
                 "status", status,
                 "matchStarted", matchStarted,
                 "lastAction", lastAction,
-                "selectedTeam", selectedTeam
+//                "selectedTeam", selectedTeam
             ).addOnSuccessListener {
                 Log.d("RecordActionActivity", "Match data updated successfully")
             }.addOnFailureListener() { e ->
