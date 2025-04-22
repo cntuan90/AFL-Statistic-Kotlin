@@ -53,6 +53,7 @@ class MainActivity : AppCompatActivity()
 
         ui.lblMatchCount.text = "Loading..."
         matchCollection
+            .whereNotEqualTo("status", "Ended")
             .get()
             .addOnSuccessListener { result ->
                 items.clear() //this line clears the list, and prevents a bug where items would be duplicated upon rotation of screen
@@ -100,50 +101,55 @@ class MainActivity : AppCompatActivity()
             holder.ui.txtAwayTeam.text = match.away.name
             holder.ui.txtStatus.text = match.status
 
-            if (match.status == "New") {
-                holder.ui.root.setOnClickListener {
-                    // Only start the activity if each team has at least 2 players
-                    if (match.home.players.size < 2 || match.away.players.size < 2) {
-                        // Show a message to the user
-                        ToastUtils.showCustomToast(context, "Each team must have at least 2 players", true)
-                        return@setOnClickListener
+            Log.e(FIREBASE_TAG, "Match Status: ${match.status}")
+            when (match.status) {
+                "New" -> {
+                    holder.ui.root.setOnClickListener {
+                        // Only start the activity if each team has at least 2 players
+                        if (match.home.players.size < 2 || match.away.players.size < 2) {
+                            // Show a message to the user
+                            ToastUtils.showCustomToast(context, "Each team must have at least 2 players", true)
+                            return@setOnClickListener
+                        }
+
+                        val i = Intent(holder.ui.root.context, RecordActionActivity::class.java)
+                        i.putExtra(MATCH_INDEX, position)
+                        startActivity(i)
                     }
 
-                    val i = Intent(holder.ui.root.context, RecordActionActivity::class.java)
-                    i.putExtra(MATCH_INDEX, position)
-                    startActivity(i)
+                    // Set the text color to blue for "New" status
+                    holder.ui.txtStatus.setTextColor(ContextCompat.getColor(holder.ui.root.context, R.color.blue))
+
+                    //Create drawable button
+                    val button: Button = holder.ui.btnEditTeam
+                    val drawable = ContextCompat.getDrawable(holder.ui.root.context, R.drawable.edit_icon)
+                    button.setCompoundDrawablesWithIntrinsicBounds(drawable, null, null, null)
+
+                    // Click button to move to EditTeamActivity
+                    holder.ui.btnEditTeam.setOnClickListener {
+                        val i = Intent(holder.ui.root.context, EditTeamActivity::class.java)
+                        i.putExtra(MATCH_INDEX, position)
+                        startActivity(i)
+                    }
                 }
+                "Live" -> {
+                    holder.ui.root.setOnClickListener {
+                        val i = Intent(holder.ui.root.context, RecordActionActivity::class.java)
+                        i.putExtra(MATCH_INDEX, position)
+                        startActivity(i)
+                    }
 
-                // Set the text color to blue for "New" status
-                holder.ui.txtStatus.setTextColor(ContextCompat.getColor(holder.ui.root.context, R.color.blue))
+                    holder.ui.txtStatus.setTextColor(ContextCompat.getColor(holder.ui.root.context, R.color.green))
 
-                //Create drawable button
-                val button: Button = holder.ui.btnEditTeam
-                val drawable = ContextCompat.getDrawable(holder.ui.root.context, R.drawable.edit_icon)
-                button.setCompoundDrawablesWithIntrinsicBounds(drawable, null, null, null)
-
-                // Click button to move to EditTeamActivity
-                holder.ui.btnEditTeam.setOnClickListener {
-                    val i = Intent(holder.ui.root.context, EditTeamActivity::class.java)
-                    i.putExtra(MATCH_INDEX, position)
-                    startActivity(i)
+                    // Remove the button if the match is live
+                    holder.ui.btnEditTeam.visibility = View.GONE
                 }
-            } else if (match.status == "Live") {
-                holder.ui.root.setOnClickListener {
-                    val i = Intent(holder.ui.root.context, RecordActionActivity::class.java)
-                    i.putExtra(MATCH_INDEX, position)
-                    startActivity(i)
+                "Ended" -> {
+                    holder.ui.txtStatus.setTextColor(ContextCompat.getColor(holder.ui.root.context, R.color.black))
+
+                    // Remove the button if the match is live
+                    holder.ui.btnEditTeam.visibility = View.GONE
                 }
-
-                holder.ui.txtStatus.setTextColor(ContextCompat.getColor(holder.ui.root.context, R.color.green))
-
-                // Remove the button if the match is live
-                holder.ui.btnEditTeam.visibility = View.GONE
-            } else if (match.status == "Ended") {
-                holder.ui.txtStatus.setTextColor(ContextCompat.getColor(holder.ui.root.context, R.color.black))
-
-                // Remove the button if the match is live
-                holder.ui.btnEditTeam.visibility = View.GONE
             }
         }
     }
@@ -158,8 +164,10 @@ class MainActivity : AppCompatActivity()
     val matchCollection = db.collection("matches")
 
     ui.lblMatchCount.text = "Loading..."
+         // Get list of matches from Firestore with status not ended
     matchCollection
-    .get()
+        .whereNotEqualTo("status", "Ended")
+        .get()
     .addOnSuccessListener { result ->
         items.clear() // Clear the list to avoid duplication
         for (document in result) {
@@ -174,6 +182,5 @@ class MainActivity : AppCompatActivity()
         Log.e(FIREBASE_TAG, "Error fetching matches", exception)
         }
     }
-
 }
 
