@@ -31,7 +31,7 @@ data class Action(
     var action: String = "",
     var actionTeam: String = "",
     var time: String = "",
-    var player_name: String = "",
-    var player_position: Int = 0,
+    var playerName: String = "",
+    var positionNumber: Int = 0,
     var actionQuarter: Int = 1,
 )

@@ -102,22 +102,39 @@ class RecordActionActivity : AppCompatActivity() {
         }
 
         // Handle goal and behind actions
-        val player = if (selectedTeam == HOME && selectedPositionHomeTeam != RecyclerView.NO_POSITION) {
-            matchObject.home.players[selectedPositionHomeTeam]
-        } else if (selectedTeam == AWAY && selectedPositionAwayTeam != RecyclerView.NO_POSITION) {
-            matchObject.away.players[selectedPositionAwayTeam]
-        } else {
-            null
-        }
+
+
         ui.btnGoal.setOnClickListener {
-            if (lastAction?.action == "kick" && lastAction?.player_position == player?.positionNumber && lastAction?.actionTeam == selectedTeam) {
+            val player = if (selectedTeam == HOME && selectedPositionHomeTeam != RecyclerView.NO_POSITION) {
+                matchObject.home.players[selectedPositionHomeTeam]
+            } else if (selectedTeam == AWAY && selectedPositionAwayTeam != RecyclerView.NO_POSITION) {
+                matchObject.away.players[selectedPositionAwayTeam]
+            } else {
+                null
+            }
+
+            Log.e("TAG", "Last action: ${lastAction?.action}")
+            Log.e("TAG", "lastAction position: ${lastAction?.positionNumber}")
+            Log.e("TAG", "lastAction team: ${lastAction?.actionTeam}")
+            Log.e("TAG", "Selected team: $selectedTeam")
+            Log.e("TAG", "Player position number: ${player?.positionNumber}")
+            // Check if the last action was a kick and the player is the same
+            if (lastAction?.action == "kick" && lastAction?.positionNumber == player?.positionNumber && lastAction?.actionTeam == selectedTeam) {
                 recordAction("goal", matchID)
             } else {
                 ToastUtils.showCustomToast(this,"Goal can only be recorded after a Kick with a same player in a same team!" , true)
             }
         }
         ui.btnBehind.setOnClickListener {
-            if ((lastAction?.action == "kick" || lastAction?.action == "hand") && lastAction?.player_position == player?.positionNumber && lastAction?.actionTeam == selectedTeam) {
+            val player = if (selectedTeam == HOME && selectedPositionHomeTeam != RecyclerView.NO_POSITION) {
+                matchObject.home.players[selectedPositionHomeTeam]
+            } else if (selectedTeam == AWAY && selectedPositionAwayTeam != RecyclerView.NO_POSITION) {
+                matchObject.away.players[selectedPositionAwayTeam]
+            } else {
+                null
+            }
+
+            if ((lastAction?.action == "kick" || lastAction?.action == "hand") && lastAction?.positionNumber == player?.positionNumber && lastAction?.actionTeam == selectedTeam) {
                 recordAction("behind", matchID)
             } else {
                 ToastUtils.showCustomToast(this,"Behind can only be recorded after a Kick or a Handball with a same player in a same team!", true)
@@ -206,8 +223,8 @@ class RecordActionActivity : AppCompatActivity() {
             actionTeam = selectedTeam!!,
             actionQuarter = currentQuarter,
             time = timeString,
-            player_name = selectedPlayer.playerName,
-            player_position = selectedPlayer.positionNumber
+            playerName = selectedPlayer.playerName,
+            positionNumber = selectedPlayer.positionNumber
         )
 
         // Add the action to the player's actions list
