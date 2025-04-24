@@ -6,4 +6,7 @@
     <color name="blue">#0000FF</color>
     <color name="custom_red">#FF0000</color>
     <color name="bg_color">#F5F5F5</color>
+    <color name="colorTrackOn">#00FF00</color> <!-- Green color for the track when switch is on -->
+    <color name="colorThumb">#707070</color> <!-- Dark gray color for the thumb when switch is off -->
+    <color name="colorTrackOff">#999999</color> <!-- Gray color for the track when switch is off -->
 </resources>

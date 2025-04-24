@@ -34,10 +34,10 @@
         android:id="@+id/txtHomeTeamName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
+        android:layout_marginStart="5dp"
         android:layout_marginTop="5dp"
         android:text="@string/home_team"
-        android:textSize="30sp"
+        android:textSize="25sp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/linearLayout" />
 
@@ -221,9 +221,9 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="5dp"
-        android:layout_marginEnd="16dp"
+        android:layout_marginEnd="5dp"
         android:text="@string/away_team"
-        android:textSize="30sp"
+        android:textSize="25sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/linearLayout" />
 
@@ -250,5 +250,21 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
     </ScrollView>
+
+    <Switch
+        android:id="@+id/switchTeam"
+        android:layout_width="wrap_content"
+        android:layout_height="22dp"
+        android:layout_marginTop="10dp"
+        android:cursorVisible="false"
+        android:text="All team"
+        android:textSize="22sp"
+        android:thumbTint="@color/colorThumb"
+        android:trackTint="@color/colorTrackOff"
+        app:layout_constraintEnd_toStartOf="@+id/txtAwayTeamName"
+        app:layout_constraintStart_toEndOf="@+id/txtHomeTeamName"
+        app:layout_constraintTop_toBottomOf="@+id/linearLayout"
+        tools:ignore="UseSwitchCompatOrMaterialXml" />
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

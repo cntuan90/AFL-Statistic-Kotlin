@@ -47,6 +47,16 @@ class StatsComparisonActivity : AppCompatActivity() {
         // Set the adapters to the respective RecyclerViews
         ui.myHomePlayerActionPage.adapter = homeTeamAdapter
         ui.myAwayPlayerActionPage.adapter = awayTeamAdapter
+
+        // Change the color of switch
+        ui.switchTeam.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked) {
+                ui.switchTeam.trackTintList = ContextCompat.getColorStateList(this, R.color.colorTrackOn)
+            } else {
+                ui.switchTeam.trackTintList = ContextCompat.getColorStateList(this, R.color.colorTrackOff)
+            }
+        }
+
     }
 
     @SuppressLint("SetTextI18n", "DefaultLocale")
