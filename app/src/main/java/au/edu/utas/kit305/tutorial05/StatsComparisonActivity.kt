@@ -1,0 +1,186 @@
+package au.edu.utas.kit305.tutorial05
+
+import android.annotation.SuppressLint
+import android.os.Bundle
+import android.util.Log
+import android.view.ViewGroup
+import android.widget.Button
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import au.edu.utas.kit305.tutorial05.databinding.ActivityStatsComparisonBinding
+import au.edu.utas.kit305.tutorial05.databinding.ActivityListTeamPlayerBinding
+import java.util.Locale
+
+class StatsComparisonActivity : AppCompatActivity() {
+    private lateinit var ui: ActivityStatsComparisonBinding
+    private var selectedPositionHomeTeam = RecyclerView.NO_POSITION
+    private var selectedPositionAwayTeam = RecyclerView.NO_POSITION
+    private var selectedTeam: String? = null
+    private lateinit var matchObject: Match
+
+    @SuppressLint("SimpleDateFormat")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        ui = ActivityStatsComparisonBinding.inflate(layoutInflater)
+        setContentView(ui.root)
+
+        // get the match object using id from intent
+        val matchID = intent.getIntExtra(MATCH_INDEX, -1)
+        matchObject = items[matchID]
+
+        // Update home team and away team names
+        ui.txtHomeTeamName.text = items[matchID].home.name
+        ui.txtAwayTeamName.text = items[matchID].away.name
+
+        // Set LayoutManager for RecyclerView
+        ui.myHomePlayerActionPage.layoutManager = LinearLayoutManager(this)
+        ui.myAwayPlayerActionPage.layoutManager = LinearLayoutManager(this)
+
+        // Create instances of both adapters
+        val homeTeamAdapter = HomeTeamAdapter(matchID, items[matchID].home.players, awayTeamAdapter = null)
+        val awayTeamAdapter = AwayTeamAdapter(matchID, items[matchID].away.players, homeTeamAdapter = homeTeamAdapter)
+
+        // Update the reference of the away team adapter in the home team adapter
+        homeTeamAdapter.awayTeamAdapter = awayTeamAdapter
+
+        // Set the adapters to the respective RecyclerViews
+        ui.myHomePlayerActionPage.adapter = homeTeamAdapter
+        ui.myAwayPlayerActionPage.adapter = awayTeamAdapter
+
+    }
+
+    // Create Home Team Holder to hold the home team players
+    inner class HomeTeamHolder(var ui: ActivityListTeamPlayerBinding) : RecyclerView.ViewHolder(ui.root)
+
+    inner class HomeTeamAdapter(
+        private val matchID: Int,
+        private val players: MutableList<Player>,
+        var awayTeamAdapter: AwayTeamAdapter?
+    ) : RecyclerView.Adapter<HomeTeamHolder>() {
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HomeTeamHolder {
+            val ui = ActivityListTeamPlayerBinding.inflate(layoutInflater, parent, false) // Inflate a new row from the my_list_item.xml
+            return HomeTeamHolder(ui) // Wrap it in a ViewHolder
+        }
+
+        override fun getItemCount(): Int {
+            return players.size
+        }
+
+        override fun onBindViewHolder(holder: HomeTeamHolder, @SuppressLint("RecyclerView") position: Int) {
+            val player = players[position] // Get the data at the requested position
+            holder.ui.txtPlayerName.text = player.playerName
+            // Format the position number according to locale settings
+            holder.ui.txtPositionNumber.text = String.format(Locale.getDefault(), "%d", player.positionNumber)
+
+            // Disable and make the delete button invisible
+            val button: Button = holder.ui.btnDeletePlayer
+            button.isEnabled = false
+            button.visibility = Button.GONE
+            // Set the background color based on the selected position
+            if (position == selectedPositionHomeTeam) {
+                holder.ui.root.setBackgroundColor(ContextCompat.getColor(holder.ui.root.context, R.color.green))
+            } else {
+                holder.ui.root.setBackgroundColor(ContextCompat.getColor(holder.ui.root.context, R.color.bg_color))
+            }
+
+            // Click row to select player and paint the row selected
+            holder.ui.root.setOnClickListener {
+                // Update the selected position
+                val previousPosition = selectedPositionHomeTeam
+                selectedPositionHomeTeam = position
+                selectedTeam = HOME
+
+                // Notify the adapter to refresh the UI
+                notifyItemChanged(previousPosition)
+                notifyItemChanged(position)
+
+                // Notify the away team adapter to refresh its UI
+                awayTeamAdapter?.clearSelection()
+
+                Log.e("TAG", "Selected position: $selectedPositionHomeTeam")
+                Log.e("TAG", "Selected team: $selectedTeam")
+            }
+        }
+
+        fun clearSelection() {
+            val previousPosition = selectedPositionHomeTeam
+            selectedPositionHomeTeam = RecyclerView.NO_POSITION
+
+            // Notify the adapter to refresh the UI
+            notifyItemChanged(previousPosition)
+        }
+    }
+
+    // Create Away Team Holder to hold the away team players
+    inner class AwayTeamHolder(var ui: ActivityListTeamPlayerBinding) : RecyclerView.ViewHolder(ui.root)
+
+    inner class AwayTeamAdapter(
+        private val matchID: Int,
+        private val players: MutableList<Player>,
+        private val homeTeamAdapter: HomeTeamAdapter
+    ) : RecyclerView.Adapter<AwayTeamHolder>() {
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AwayTeamHolder {
+            val ui = ActivityListTeamPlayerBinding.inflate(layoutInflater, parent, false) // Inflate a new row from the my_list_item.xml
+            return AwayTeamHolder(ui) // Wrap it in a ViewHolder
+        }
+
+        override fun getItemCount(): Int {
+            return players.size
+        }
+
+        override fun onBindViewHolder(holder: AwayTeamHolder, @SuppressLint("RecyclerView") position: Int) {
+            val player = players[position] // Get the data at the requested position
+            holder.ui.txtPlayerName.text = player.playerName
+            // Format the position number according to locale settings
+            holder.ui.txtPositionNumber.text = String.format(Locale.getDefault(), "%d", player.positionNumber)
+
+            // Disable and make the delete button invisible
+            val button: Button = holder.ui.btnDeletePlayer
+            button.isEnabled = false
+            button.visibility = Button.GONE
+
+            // Set the background color based on the selected position
+            if (position == selectedPositionAwayTeam) {
+                holder.ui.root.setBackgroundColor(ContextCompat.getColor(holder.ui.root.context, R.color.green))
+            } else {
+                holder.ui.root.setBackgroundColor(ContextCompat.getColor(holder.ui.root.context, R.color.bg_color))
+            }
+
+            // Click row to select player and paint the row selected
+            holder.ui.root.setOnClickListener {
+                // Update the selected position
+                val previousPosition = selectedPositionAwayTeam
+                selectedPositionAwayTeam = position
+                selectedTeam = AWAY
+
+                // Notify the adapter to refresh the UI
+                notifyItemChanged(previousPosition)
+                notifyItemChanged(position)
+
+                // Notify the home team adapter to refresh its UI
+                homeTeamAdapter.clearSelection()
+
+                Log.e("TAG", "Selected position: $selectedPositionAwayTeam")
+                Log.e("TAG", "Selected team: $selectedTeam")
+            }
+        }
+
+        fun clearSelection() {
+            val previousPosition = selectedPositionAwayTeam
+            selectedPositionAwayTeam = RecyclerView.NO_POSITION
+
+            // Notify the adapter to refresh the UI
+            notifyItemChanged(previousPosition)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+
+        ui.myHomePlayerActionPage.adapter?.notifyDataSetChanged() // Without a more complicated set-up, we can't be more specific than "dataset changed"
+        ui.myAwayPlayerActionPage.adapter?.notifyDataSetChanged() // Without a more complicated set-up, we can't be more specific than "dataset changed"
+    }
+
+}

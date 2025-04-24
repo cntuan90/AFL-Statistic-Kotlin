@@ -1,6 +1,7 @@
 package au.edu.utas.kit305.tutorial05
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.util.Log
@@ -84,6 +85,12 @@ class RecordActionActivity : AppCompatActivity() {
         ui.myHomePlayerActionPage.adapter = homeTeamAdapter
         ui.myAwayPlayerActionPage.adapter = awayTeamAdapter
 
+        // Set view stats button click listener
+        ui.btnViewStats.setOnClickListener {
+            val i = Intent(this, StatsComparisonActivity::class.java)
+            i.putExtra(MATCH_INDEX, matchID)
+            startActivity(i)
+        }
 
         ui.btnKick.setOnClickListener {
             recordAction("kick", matchID)
@@ -166,7 +173,7 @@ class RecordActionActivity : AppCompatActivity() {
             handler.post(runnable)
             ui.btnStartEndQuarter.text = "END QUARTER"
         } else {
-            ui.btnStartEndQuarter.text = "START MATCH"
+            ui.btnStartEndQuarter.text = "START QUARTER"
         }
 
         if (currentQuarter > 3) {
@@ -302,7 +309,7 @@ class RecordActionActivity : AppCompatActivity() {
         selectedTeam = null
         selectedPositionHomeTeam = RecyclerView.NO_POSITION
 
-        ui.btnStartEndQuarter.text = "START MATCH"
+        ui.btnStartEndQuarter.text = "START QUARTER"
         if (currentQuarter > 3) {
             ui.textQuarter.text = "Final"
         } else {
@@ -317,7 +324,6 @@ class RecordActionActivity : AppCompatActivity() {
         textViewTime.text = "00:00:00"
         status = "Ended"
         matchStarted = false
-        ui.btnStartEndQuarter.text = "START MATCH"
         ToastUtils.showCustomToast(this, "Match has ended", false)
         saveMatchData()
         finish()
