@@ -63,10 +63,10 @@
 
             <TextView
                 android:id="@+id/txtHomeDisposals"
-                android:layout_width="wrap_content"
+                android:layout_width="80dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="20 . 20 (200)"
+                android:text="0"
                 android:textAlignment="textEnd"
                 android:textSize="22sp" />
 
@@ -81,10 +81,10 @@
 
             <TextView
                 android:id="@+id/txtAwayDisposals"
-                android:layout_width="wrap_content"
+                android:layout_width="80dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="20 . 20 (200)"
+                android:text="0"
                 android:textAlignment="textStart"
                 android:textSize="22sp" />
         </LinearLayout>
@@ -97,10 +97,10 @@
 
             <TextView
                 android:id="@+id/txtHomeMarks"
-                android:layout_width="wrap_content"
+                android:layout_width="80dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="20 . 20 (200)"
+                android:text="0"
                 android:textAlignment="textEnd"
                 android:textSize="22sp" />
 
@@ -115,10 +115,10 @@
 
             <TextView
                 android:id="@+id/txtAwayMarks"
-                android:layout_width="wrap_content"
+                android:layout_width="80dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="20 . 20 (200)"
+                android:text="0"
                 android:textAlignment="textStart"
                 android:textSize="22sp" />
         </LinearLayout>
@@ -131,10 +131,10 @@
 
             <TextView
                 android:id="@+id/txtHomeTackles"
-                android:layout_width="wrap_content"
+                android:layout_width="80dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="20 . 20 (200)"
+                android:text="0"
                 android:textAlignment="textEnd"
                 android:textSize="22sp" />
 
@@ -149,10 +149,10 @@
 
             <TextView
                 android:id="@+id/txtAwayTackles"
-                android:layout_width="wrap_content"
+                android:layout_width="80dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="20 . 20 (200)"
+                android:text="0"
                 android:textAlignment="textStart"
                 android:textSize="22sp" />
         </LinearLayout>
@@ -164,10 +164,10 @@
 
             <TextView
                 android:id="@+id/txtHomeScore"
-                android:layout_width="wrap_content"
+                android:layout_width="80dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="20 . 20 (200)"
+                android:text="0 . 0 (0)"
                 android:textAlignment="textEnd"
                 android:textSize="22sp" />
 
@@ -182,10 +182,10 @@
 
             <TextView
                 android:id="@+id/txtAwayScore"
-                android:layout_width="wrap_content"
+                android:layout_width="80dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="20 . 20 (200)"
+                android:text="0 . 0 (0)"
                 android:textAlignment="textStart"
                 android:textSize="22sp" />
         </LinearLayout>

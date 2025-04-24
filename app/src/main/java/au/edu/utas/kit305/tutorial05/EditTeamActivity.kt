@@ -28,6 +28,11 @@ class EditTeamActivity : AppCompatActivity() {
         // get the match object using id from intent
         val matchID = intent.getIntExtra(MATCH_INDEX, -1)
 
+        // Update home team and away team names
+        // Update home team and away team names
+        ui.txtHomeTeamManagement.text = items[matchID].home.name
+        ui.txtAwayTeamManagement.text = items[matchID].away.name
+
         // Set LayoutManager for RecyclerView
         ui.myListHomePlayer.layoutManager = LinearLayoutManager(this)
         ui.myListAwayPlayer.layoutManager = LinearLayoutManager(this)

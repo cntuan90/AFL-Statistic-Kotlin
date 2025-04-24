@@ -17,7 +17,6 @@ class StatsComparisonActivity : AppCompatActivity() {
     private lateinit var ui: ActivityStatsComparisonBinding
     private var selectedPositionHomeTeam = RecyclerView.NO_POSITION
     private var selectedPositionAwayTeam = RecyclerView.NO_POSITION
-    private var selectedTeam: String? = null
     private lateinit var matchObject: Match
 
     @SuppressLint("SimpleDateFormat")
@@ -48,7 +47,92 @@ class StatsComparisonActivity : AppCompatActivity() {
         // Set the adapters to the respective RecyclerViews
         ui.myHomePlayerActionPage.adapter = homeTeamAdapter
         ui.myAwayPlayerActionPage.adapter = awayTeamAdapter
+    }
 
+    @SuppressLint("SetTextI18n", "DefaultLocale")
+    private fun calculateActionsAndRenderStats() {
+        if (selectedPositionHomeTeam == RecyclerView.NO_POSITION || selectedPositionAwayTeam == RecyclerView.NO_POSITION) {
+            Log.e("StatsComparisonActivity", "Invalid player positions: Home - $selectedPositionHomeTeam, Away - $selectedPositionAwayTeam")
+            return
+        }
+
+        val homePlayer = matchObject.home.players[selectedPositionHomeTeam]
+        val awayPlayer = matchObject.away.players[selectedPositionAwayTeam]
+
+        Log.d("StatsComparisonActivity", "Home Player: ${homePlayer.playerName}, Away Player: ${awayPlayer.playerName}")
+
+        val homePlayerActions = matchObject.home.actions.filter { it.positionNumber == homePlayer.positionNumber }
+        val awayPlayerActions = matchObject.away.actions.filter { it.positionNumber == awayPlayer.positionNumber }
+
+        val homePlayerDisposals = homePlayerActions.count { it.action == "kick" } + homePlayerActions.count { it.action == "hand" }
+        val awayPlayerDisposals = awayPlayerActions.count { it.action == "kick" } + awayPlayerActions.count { it.action == "hand" }
+
+        val homePlayerMarks = homePlayerActions.count { it.action == "mark" }
+        val awayPlayerMarks = awayPlayerActions.count { it.action == "mark" }
+
+        val homePlayerTackles = homePlayerActions.count { it.action == "tackle" }
+        val awayPlayerTackles = awayPlayerActions.count { it.action == "tackle" }
+
+        val homePlayerGoals = homePlayerActions.count { it.action == "goal" }
+        val awayPlayerGoals = awayPlayerActions.count { it.action == "goal" }
+
+        val homePlayerBehinds = homePlayerActions.count { it.action == "behind" }
+        val awayPlayerBehinds = awayPlayerActions.count { it.action == "behind" }
+
+        ui.txtHomeDisposals.text = homePlayerDisposals.toString()
+        ui.txtHomeMarks.text = homePlayerMarks.toString()
+        ui.txtHomeTackles.text = homePlayerTackles.toString()
+        ui.txtHomeScore.text = String.format("%d . %d (%d)", homePlayerGoals, homePlayerBehinds, (homePlayerGoals * 6 + homePlayerBehinds))
+
+        ui.txtAwayDisposals.text = awayPlayerDisposals.toString()
+        ui.txtAwayMarks.text = awayPlayerMarks.toString()
+        ui.txtAwayTackles.text = awayPlayerTackles.toString()
+        ui.txtAwayScore.text = String.format("%d . %d (%d)", awayPlayerGoals, awayPlayerBehinds, (awayPlayerGoals * 6 + awayPlayerBehinds))
+
+        // Highlight the players with the higher number
+        if (homePlayerDisposals > awayPlayerDisposals) {
+            ui.txtHomeDisposals.setTextColor(ContextCompat.getColor(this, R.color.green))
+            ui.txtAwayDisposals.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
+        } else if (homePlayerDisposals < awayPlayerDisposals) {
+            ui.txtHomeDisposals.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
+            ui.txtAwayDisposals.setTextColor(ContextCompat.getColor(this, R.color.green))
+        } else  {
+            ui.txtHomeDisposals.setTextColor(ContextCompat.getColor(this, R.color.black))
+            ui.txtAwayDisposals.setTextColor(ContextCompat.getColor(this, R.color.black))
+        }
+
+        if (homePlayerMarks > awayPlayerMarks) {
+            ui.txtHomeMarks.setTextColor(ContextCompat.getColor(this, R.color.green))
+            ui.txtAwayMarks.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
+        } else if (homePlayerMarks < awayPlayerMarks) {
+            ui.txtHomeMarks.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
+            ui.txtAwayMarks.setTextColor(ContextCompat.getColor(this, R.color.green))
+        } else {
+            ui.txtHomeMarks.setTextColor(ContextCompat.getColor(this, R.color.black))
+            ui.txtAwayMarks.setTextColor(ContextCompat.getColor(this, R.color.black))
+        }
+
+        if (homePlayerTackles > awayPlayerTackles) {
+            ui.txtHomeTackles.setTextColor(ContextCompat.getColor(this, R.color.green))
+            ui.txtAwayTackles.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
+        } else if (homePlayerTackles < awayPlayerTackles) {
+            ui.txtHomeTackles.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
+            ui.txtAwayTackles.setTextColor(ContextCompat.getColor(this, R.color.green))
+        } else {
+            ui.txtHomeTackles.setTextColor(ContextCompat.getColor(this, R.color.black))
+            ui.txtAwayTackles.setTextColor(ContextCompat.getColor(this, R.color.black))
+        }
+
+        if ((homePlayerGoals * 6 + homePlayerBehinds) > (awayPlayerGoals * 6 + awayPlayerBehinds)) {
+            ui.txtHomeScore.setTextColor(ContextCompat.getColor(this, R.color.green))
+            ui.txtAwayScore.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
+        } else if ((homePlayerGoals * 6 + homePlayerBehinds) < (awayPlayerGoals * 6 + awayPlayerBehinds)) {
+            ui.txtHomeScore.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
+            ui.txtAwayScore.setTextColor(ContextCompat.getColor(this, R.color.green))
+        } else {
+            ui.txtHomeScore.setTextColor(ContextCompat.getColor(this, R.color.black))
+            ui.txtAwayScore.setTextColor(ContextCompat.getColor(this, R.color.black))
+        }
     }
 
     // Create Home Team Holder to hold the home team players
@@ -87,30 +171,21 @@ class StatsComparisonActivity : AppCompatActivity() {
 
             // Click row to select player and paint the row selected
             holder.ui.root.setOnClickListener {
+                calculateActionsAndRenderStats()
+
                 // Update the selected position
                 val previousPosition = selectedPositionHomeTeam
                 selectedPositionHomeTeam = position
-                selectedTeam = HOME
 
                 // Notify the adapter to refresh the UI
                 notifyItemChanged(previousPosition)
                 notifyItemChanged(position)
 
-                // Notify the away team adapter to refresh its UI
-                awayTeamAdapter?.clearSelection()
+                Log.e("TAG", "selectedPositionHomeTeam: $selectedPositionHomeTeam")
 
-                Log.e("TAG", "Selected position: $selectedPositionHomeTeam")
-                Log.e("TAG", "Selected team: $selectedTeam")
             }
         }
 
-        fun clearSelection() {
-            val previousPosition = selectedPositionHomeTeam
-            selectedPositionHomeTeam = RecyclerView.NO_POSITION
-
-            // Notify the adapter to refresh the UI
-            notifyItemChanged(previousPosition)
-        }
     }
 
     // Create Away Team Holder to hold the away team players
@@ -153,26 +228,14 @@ class StatsComparisonActivity : AppCompatActivity() {
                 // Update the selected position
                 val previousPosition = selectedPositionAwayTeam
                 selectedPositionAwayTeam = position
-                selectedTeam = AWAY
 
                 // Notify the adapter to refresh the UI
                 notifyItemChanged(previousPosition)
                 notifyItemChanged(position)
 
-                // Notify the home team adapter to refresh its UI
-                homeTeamAdapter.clearSelection()
-
-                Log.e("TAG", "Selected position: $selectedPositionAwayTeam")
-                Log.e("TAG", "Selected team: $selectedTeam")
+                Log.e("TAG", "selectedPositionAwayTeam: $selectedPositionAwayTeam")
+                calculateActionsAndRenderStats()
             }
-        }
-
-        fun clearSelection() {
-            val previousPosition = selectedPositionAwayTeam
-            selectedPositionAwayTeam = RecyclerView.NO_POSITION
-
-            // Notify the adapter to refresh the UI
-            notifyItemChanged(previousPosition)
         }
     }
 

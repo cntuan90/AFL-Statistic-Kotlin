@@ -17,7 +17,7 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
-        android:id="@+id/textView4"
+        android:id="@+id/txtHomeTeamManagement"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
@@ -33,7 +33,7 @@
         android:layout_marginTop="10dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/textView4">
+        app:layout_constraintTop_toBottomOf="@+id/txtHomeTeamManagement">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/myListHomePlayer"
@@ -42,7 +42,7 @@
     </ScrollView>
 
     <TextView
-        android:id="@+id/textView8"
+        android:id="@+id/txtAwayTeamManagement"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
@@ -59,7 +59,7 @@
         app:layout_constraintBottom_toTopOf="@+id/btnAddPlayer"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/textView8">
+        app:layout_constraintTop_toBottomOf="@+id/txtAwayTeamManagement">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/myListAwayPlayer"
