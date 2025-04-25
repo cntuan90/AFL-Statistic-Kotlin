@@ -48,17 +48,39 @@ class StatsComparisonActivity : AppCompatActivity() {
         ui.myHomePlayerActionPage.adapter = homeTeamAdapter
         ui.myAwayPlayerActionPage.adapter = awayTeamAdapter
 
-        // Change the color of switch
+        // Handle switch between whole team and player
         ui.switchTeam.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
                 ui.switchTeam.trackTintList = ContextCompat.getColorStateList(this, R.color.colorTrackOn)
-                calculateActionsAndRenderStats(isWholeTeam = true)
+
+                // Check if Quarter View Switch is checked
+                if (ui.switchView.isChecked) {
+                    calculateQuarterScoresAndRenderStats(true)
+                } else {
+                    calculateActionsAndRenderStats(true)
+                }
             } else {
                 ui.switchTeam.trackTintList = ContextCompat.getColorStateList(this, R.color.colorTrackOff)
-                calculateActionsAndRenderStats(isWholeTeam = false)
+
+                // Check if Quarter View Switch is checked
+                if (ui.switchView.isChecked) {
+                    calculateQuarterScoresAndRenderStats(false)
+                } else {
+                    calculateActionsAndRenderStats(false)
+                }
             }
         }
 
+        // Handle switch view between quarter and actions
+        ui.switchView.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked) {
+                ui.switchView.trackTintList = ContextCompat.getColorStateList(this, R.color.colorTrackOn)
+                calculateQuarterScoresAndRenderStats(ui.switchTeam.isChecked)
+            } else {
+                ui.switchView.trackTintList = ContextCompat.getColorStateList(this, R.color.colorTrackOff)
+                calculateActionsAndRenderStats(ui.switchTeam.isChecked)
+            }
+        }
     }
 
     private  fun resetStats() {
@@ -82,8 +104,126 @@ class StatsComparisonActivity : AppCompatActivity() {
         ui.txtAwayScore.setTextColor(ContextCompat.getColor(this, R.color.black))
     }
 
+    private fun calculateQuarterScoresAndRenderStats(isWholeTeam: Boolean = false) {
+        // Update text UI for quarter stats
+        ui.txtDisposals.text = "Q1"
+        ui.txtMarks.text = "Q2"
+        ui.txtTackles.text = "Q3"
+        ui.txtScore.text = "Final"
+
+        // Check if is whole team selected or not
+        var homePlayerActions = matchObject.home.actions
+        var awayPlayerActions = matchObject.away.actions
+
+        if (!isWholeTeam) {
+            if (selectedPositionHomeTeam == RecyclerView.NO_POSITION || selectedPositionAwayTeam == RecyclerView.NO_POSITION) {
+                resetStats()
+                Log.e("StatsComparisonActivity", "Invalid player positions: Home - $selectedPositionHomeTeam, Away - $selectedPositionAwayTeam")
+                return
+            }
+
+            val homePlayer = matchObject.home.players[selectedPositionHomeTeam]
+            val awayPlayer = matchObject.away.players[selectedPositionAwayTeam]
+
+            Log.d("StatsComparisonActivity", "Home Player: ${homePlayer.playerName}, Away Player: ${awayPlayer.playerName}")
+
+            homePlayerActions =
+                matchObject.home.actions.filter { it.positionNumber == homePlayer.positionNumber }.toMutableList()
+            awayPlayerActions =
+                matchObject.away.actions.filter { it.positionNumber == awayPlayer.positionNumber }.toMutableList()
+        }
+
+        // Calculate the scores for each quarter and render on UI
+        val homeScoreQ1Goals = homePlayerActions.count { it.action == "goal" && it.actionQuarter == 1 }
+        val homeScoreQ1Behinds = homePlayerActions.count { it.action == "behind" && it.actionQuarter == 1 }
+        val homeScoreQ1Total = homeScoreQ1Goals * 6 + homeScoreQ1Behinds
+        val awayScoreQ1Goals = awayPlayerActions.count { it.action == "goal" && it.actionQuarter == 1 }
+        val awayScoreQ1Behinds = awayPlayerActions.count { it.action == "behind" && it.actionQuarter == 1 }
+        val awayScoreQ1Total = awayScoreQ1Goals * 6 + awayScoreQ1Behinds
+        ui.txtHomeDisposals.text = String.format("%d . %d (%d)", homeScoreQ1Goals, homeScoreQ1Behinds, homeScoreQ1Total)
+        ui.txtAwayDisposals.text = String.format("%d . %d (%d)", awayScoreQ1Goals, awayScoreQ1Behinds, awayScoreQ1Total)
+
+        val homeScoreQ2Goals = homePlayerActions.count { it.action == "goal" && it.actionQuarter == 2 }
+        val homeScoreQ2Behinds = homePlayerActions.count { it.action == "behind" && it.actionQuarter == 2 }
+        val homeScoreQ2Total = homeScoreQ2Goals * 6 + homeScoreQ2Behinds
+        val awayScoreQ2Goals = awayPlayerActions.count { it.action == "goal" && it.actionQuarter == 2 }
+        val awayScoreQ2Behinds = awayPlayerActions.count { it.action == "behind" && it.actionQuarter == 2 }
+        val awayScoreQ2Total = awayScoreQ2Goals * 6 + awayScoreQ2Behinds
+        ui.txtHomeMarks.text = String.format("%d . %d (%d)", homeScoreQ2Goals, homeScoreQ2Behinds, homeScoreQ2Total)
+        ui.txtAwayMarks.text = String.format("%d . %d (%d)", awayScoreQ2Goals, awayScoreQ2Behinds, awayScoreQ2Total)
+
+        val homeScoreQ3Goals = homePlayerActions.count { it.action == "goal" && it.actionQuarter == 3 }
+        val homeScoreQ3Behinds = homePlayerActions.count { it.action == "behind" && it.actionQuarter == 3 }
+        val homeScoreQ3Total = homeScoreQ3Goals * 6 + homeScoreQ3Behinds
+        val awayScoreQ3Goals = awayPlayerActions.count { it.action == "goal" && it.actionQuarter == 3 }
+        val awayScoreQ3Behinds = awayPlayerActions.count { it.action == "behind" && it.actionQuarter == 3 }
+        val awayScoreQ3Total = awayScoreQ3Goals * 6 + awayScoreQ3Behinds
+        ui.txtHomeTackles.text = String.format("%d . %d (%d)", homeScoreQ3Goals, homeScoreQ3Behinds, homeScoreQ3Total)
+        ui.txtAwayTackles.text = String.format("%d . %d (%d)", awayScoreQ3Goals, awayScoreQ3Behinds, awayScoreQ3Total)
+
+        val homeScoreFinalGoals = homePlayerActions.count { it.action == "goal" }
+        val homeScoreFinalBehinds = homePlayerActions.count { it.action == "behind" }
+        val homeScoreFinalTotal = homeScoreFinalGoals * 6 + homeScoreFinalBehinds
+        val awayScoreFinalGoals = awayPlayerActions.count { it.action == "goal" }
+        val awayScoreFinalBehinds = awayPlayerActions.count { it.action == "behind" }
+        val awayScoreFinalTotal = awayScoreFinalGoals * 6 + awayScoreFinalBehinds
+        ui.txtHomeScore.text = String.format("%d . %d (%d)", homeScoreFinalGoals, homeScoreFinalBehinds, homeScoreFinalTotal)
+        ui.txtAwayScore.text = String.format("%d . %d (%d)", awayScoreFinalGoals, awayScoreFinalBehinds, awayScoreFinalTotal)
+
+        // Highlight the stats with the higher number
+        if (homeScoreQ1Total > awayScoreQ1Total) {
+            ui.txtHomeDisposals.setTextColor(ContextCompat.getColor(this, R.color.green))
+            ui.txtAwayDisposals.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
+        } else if (homeScoreQ1Total < awayScoreQ1Total) {
+            ui.txtHomeDisposals.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
+            ui.txtAwayDisposals.setTextColor(ContextCompat.getColor(this, R.color.green))
+        } else {
+            ui.txtHomeDisposals.setTextColor(ContextCompat.getColor(this, R.color.black))
+            ui.txtAwayDisposals.setTextColor(ContextCompat.getColor(this, R.color.black))
+        }
+
+        if (homeScoreQ2Total > awayScoreQ2Total) {
+            ui.txtHomeMarks.setTextColor(ContextCompat.getColor(this, R.color.green))
+            ui.txtAwayMarks.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
+        } else if (homeScoreQ2Total < awayScoreQ2Total) {
+            ui.txtHomeMarks.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
+            ui.txtAwayMarks.setTextColor(ContextCompat.getColor(this, R.color.green))
+        } else {
+            ui.txtHomeMarks.setTextColor(ContextCompat.getColor(this, R.color.black))
+            ui.txtAwayMarks.setTextColor(ContextCompat.getColor(this, R.color.black))
+        }
+
+        if (homeScoreQ3Total > awayScoreQ3Total) {
+            ui.txtHomeTackles.setTextColor(ContextCompat.getColor(this, R.color.green))
+            ui.txtAwayTackles.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
+        } else if (homeScoreQ3Total < awayScoreQ3Total) {
+            ui.txtHomeTackles.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
+            ui.txtAwayTackles.setTextColor(ContextCompat.getColor(this, R.color.green))
+        } else {
+            ui.txtHomeTackles.setTextColor(ContextCompat.getColor(this, R.color.black))
+            ui.txtAwayTackles.setTextColor(ContextCompat.getColor(this, R.color.black))
+        }
+
+        if (homeScoreFinalTotal > awayScoreFinalTotal) {
+            ui.txtHomeScore.setTextColor(ContextCompat.getColor(this, R.color.green))
+            ui.txtAwayScore.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
+        } else if (homeScoreFinalTotal < awayScoreFinalTotal) {
+            ui.txtHomeScore.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
+            ui.txtAwayScore.setTextColor(ContextCompat.getColor(this, R.color.green))
+        } else {
+            ui.txtHomeScore.setTextColor(ContextCompat.getColor(this, R.color.black))
+            ui.txtAwayScore.setTextColor(ContextCompat.getColor(this, R.color.black))
+        }
+    }
+
     @SuppressLint("SetTextI18n", "DefaultLocale")
     private fun calculateActionsAndRenderStats(isWholeTeam: Boolean = false) {
+        // Update text UI for action stats
+        ui.txtDisposals.text = "Disposals"
+        ui.txtMarks.text = "Marks"
+        ui.txtTackles.text = "Tackles"
+        ui.txtScore.text = "Score"
+
         // Check if is whole team selected or not
         var homePlayerActions = matchObject.home.actions
         var awayPlayerActions = matchObject.away.actions
@@ -225,7 +365,13 @@ class StatsComparisonActivity : AppCompatActivity() {
                 notifyItemChanged(position)
 
                 Log.e("TAG", "selectedPositionHomeTeam: $selectedPositionHomeTeam")
-                calculateActionsAndRenderStats()
+
+                // Check if Quarter View Switch is checked
+                if (ui.switchView.isChecked) {
+                    calculateQuarterScoresAndRenderStats(ui.switchTeam.isChecked)
+                } else {
+                    calculateActionsAndRenderStats(ui.switchTeam.isChecked)
+                }
             }
         }
 
@@ -280,7 +426,12 @@ class StatsComparisonActivity : AppCompatActivity() {
                 notifyItemChanged(position)
 
                 Log.e("TAG", "selectedPositionAwayTeam: $selectedPositionAwayTeam")
-                calculateActionsAndRenderStats()
+
+                if (ui.switchView.isChecked) {
+                    calculateQuarterScoresAndRenderStats(ui.switchTeam.isChecked)
+                } else {
+                    calculateActionsAndRenderStats(ui.switchTeam.isChecked)
+                }
             }
         }
     }

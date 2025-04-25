@@ -12,7 +12,7 @@ class Match(
     var startTime: Long = 0L,
     var lastAction: Action? = null,
     var matchStarted: Boolean = false,
-    var selectedTeam: String? = null
+//    var selectedTeam: String? = null
 )
 
 // Define an array of Players inside Team
