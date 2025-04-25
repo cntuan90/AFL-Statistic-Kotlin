@@ -52,27 +52,59 @@ class StatsComparisonActivity : AppCompatActivity() {
         ui.switchTeam.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
                 ui.switchTeam.trackTintList = ContextCompat.getColorStateList(this, R.color.colorTrackOn)
+                calculateActionsAndRenderStats(isWholeTeam = true)
             } else {
                 ui.switchTeam.trackTintList = ContextCompat.getColorStateList(this, R.color.colorTrackOff)
+                calculateActionsAndRenderStats(isWholeTeam = false)
             }
         }
 
     }
 
+    private  fun resetStats() {
+        ui.txtHomeDisposals.text = "0"
+        ui.txtHomeMarks.text = "0"
+        ui.txtHomeTackles.text = "0"
+        ui.txtHomeScore.text = "0 . 0 (0)"
+
+        ui.txtAwayDisposals.text = "0"
+        ui.txtAwayMarks.text = "0"
+        ui.txtAwayTackles.text = "0"
+        ui.txtAwayScore.text = "0 . 0 (0)"
+
+        ui.txtHomeDisposals.setTextColor(ContextCompat.getColor(this, R.color.black))
+        ui.txtAwayDisposals.setTextColor(ContextCompat.getColor(this, R.color.black))
+        ui.txtHomeMarks.setTextColor(ContextCompat.getColor(this, R.color.black))
+        ui.txtAwayMarks.setTextColor(ContextCompat.getColor(this, R.color.black))
+        ui.txtHomeTackles.setTextColor(ContextCompat.getColor(this, R.color.black))
+        ui.txtAwayTackles.setTextColor(ContextCompat.getColor(this, R.color.black))
+        ui.txtHomeScore.setTextColor(ContextCompat.getColor(this, R.color.black))
+        ui.txtAwayScore.setTextColor(ContextCompat.getColor(this, R.color.black))
+    }
+
     @SuppressLint("SetTextI18n", "DefaultLocale")
-    private fun calculateActionsAndRenderStats() {
-        if (selectedPositionHomeTeam == RecyclerView.NO_POSITION || selectedPositionAwayTeam == RecyclerView.NO_POSITION) {
-            Log.e("StatsComparisonActivity", "Invalid player positions: Home - $selectedPositionHomeTeam, Away - $selectedPositionAwayTeam")
-            return
+    private fun calculateActionsAndRenderStats(isWholeTeam: Boolean = false) {
+        // Check if is whole team selected or not
+        var homePlayerActions = matchObject.home.actions
+        var awayPlayerActions = matchObject.away.actions
+
+        if (!isWholeTeam) {
+            if (selectedPositionHomeTeam == RecyclerView.NO_POSITION || selectedPositionAwayTeam == RecyclerView.NO_POSITION) {
+                resetStats()
+                Log.e("StatsComparisonActivity", "Invalid player positions: Home - $selectedPositionHomeTeam, Away - $selectedPositionAwayTeam")
+                return
+            }
+
+            val homePlayer = matchObject.home.players[selectedPositionHomeTeam]
+            val awayPlayer = matchObject.away.players[selectedPositionAwayTeam]
+
+            Log.d("StatsComparisonActivity", "Home Player: ${homePlayer.playerName}, Away Player: ${awayPlayer.playerName}")
+
+            homePlayerActions =
+                matchObject.home.actions.filter { it.positionNumber == homePlayer.positionNumber }.toMutableList()
+            awayPlayerActions =
+                matchObject.away.actions.filter { it.positionNumber == awayPlayer.positionNumber }.toMutableList()
         }
-
-        val homePlayer = matchObject.home.players[selectedPositionHomeTeam]
-        val awayPlayer = matchObject.away.players[selectedPositionAwayTeam]
-
-        Log.d("StatsComparisonActivity", "Home Player: ${homePlayer.playerName}, Away Player: ${awayPlayer.playerName}")
-
-        val homePlayerActions = matchObject.home.actions.filter { it.positionNumber == homePlayer.positionNumber }
-        val awayPlayerActions = matchObject.away.actions.filter { it.positionNumber == awayPlayer.positionNumber }
 
         val homePlayerDisposals = homePlayerActions.count { it.action == "kick" } + homePlayerActions.count { it.action == "hand" }
         val awayPlayerDisposals = awayPlayerActions.count { it.action == "kick" } + awayPlayerActions.count { it.action == "hand" }
@@ -181,7 +213,8 @@ class StatsComparisonActivity : AppCompatActivity() {
 
             // Click row to select player and paint the row selected
             holder.ui.root.setOnClickListener {
-                calculateActionsAndRenderStats()
+                // Set switch to false
+                ui.switchTeam.isChecked = false
 
                 // Update the selected position
                 val previousPosition = selectedPositionHomeTeam
@@ -192,7 +225,7 @@ class StatsComparisonActivity : AppCompatActivity() {
                 notifyItemChanged(position)
 
                 Log.e("TAG", "selectedPositionHomeTeam: $selectedPositionHomeTeam")
-
+                calculateActionsAndRenderStats()
             }
         }
 
@@ -235,6 +268,9 @@ class StatsComparisonActivity : AppCompatActivity() {
 
             // Click row to select player and paint the row selected
             holder.ui.root.setOnClickListener {
+                // Set switch to false
+                ui.switchTeam.isChecked = false
+
                 // Update the selected position
                 val previousPosition = selectedPositionAwayTeam
                 selectedPositionAwayTeam = position

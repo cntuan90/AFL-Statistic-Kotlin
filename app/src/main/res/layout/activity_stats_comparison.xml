@@ -257,7 +257,7 @@
         android:layout_height="22dp"
         android:layout_marginTop="10dp"
         android:cursorVisible="false"
-        android:text="All team"
+        android:text="Whole team"
         android:textSize="22sp"
         android:thumbTint="@color/colorThumb"
         android:trackTint="@color/colorTrackOff"
