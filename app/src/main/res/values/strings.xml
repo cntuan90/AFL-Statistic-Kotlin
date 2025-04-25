@@ -19,4 +19,12 @@
         <item>Home</item>
         <item>Away</item>
     </string-array>
+
+    <string-array name="quarter_array">
+        <item>All</item>
+        <item>Q1</item>
+        <item>Q2</item>
+        <item>Q3</item>
+        <item>Final</item>
+    </string-array>
 </resources>

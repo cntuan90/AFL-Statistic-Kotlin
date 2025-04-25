@@ -4,7 +4,9 @@ import android.annotation.SuppressLint
 import android.os.Bundle
 import android.util.Log
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.Spinner
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -24,6 +26,21 @@ class StatsComparisonActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         ui = ActivityStatsComparisonBinding.inflate(layoutInflater)
         setContentView(ui.root)
+
+        val quarterArray = resources.getStringArray(R.array.quarter_array)
+        // Create an ArrayAdapter using the string array and a default spinner layout
+        val quarterAdapter = ArrayAdapter(this, R.layout.spinner_item, quarterArray)
+//        val adapter = ArrayAdapter.createFromResource(
+//            this,
+//            R.array.quarter_array,
+//            android.R.layout.simple_spinner_item
+//        )
+        val quarterSpinner: Spinner = findViewById(R.id.quarterSpinner)
+        // Specify the layout to use when the list of choices appears
+//        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        // Apply the adapter to the spinner
+        quarterSpinner.adapter = quarterAdapter
+
 
         // get the match object using id from intent
         val matchID = intent.getIntExtra(MATCH_INDEX, -1)
@@ -163,30 +180,30 @@ class StatsComparisonActivity : AppCompatActivity() {
         ui.txtHomeDisposals.text = String.format("%d . %d (%d)", homeScoreQ1Goals, homeScoreQ1Behinds, homeScoreQ1Total)
         ui.txtAwayDisposals.text = String.format("%d . %d (%d)", awayScoreQ1Goals, awayScoreQ1Behinds, awayScoreQ1Total)
 
-        val homeScoreQ2Goals = homePlayerActions.count { it.action == "goal" && it.actionQuarter == 2 }
-        val homeScoreQ2Behinds = homePlayerActions.count { it.action == "behind" && it.actionQuarter == 2 }
-        val homeScoreQ2Total = homeScoreQ2Goals * 6 + homeScoreQ2Behinds
-        val awayScoreQ2Goals = awayPlayerActions.count { it.action == "goal" && it.actionQuarter == 2 }
-        val awayScoreQ2Behinds = awayPlayerActions.count { it.action == "behind" && it.actionQuarter == 2 }
-        val awayScoreQ2Total = awayScoreQ2Goals * 6 + awayScoreQ2Behinds
+        val homeScoreQ2Goals = homePlayerActions.count { it.action == "goal" && it.actionQuarter == 2 } + homeScoreQ1Goals
+        val homeScoreQ2Behinds = homePlayerActions.count { it.action == "behind" && it.actionQuarter == 2 } + homeScoreQ1Behinds
+        val homeScoreQ2Total = homeScoreQ2Goals * 6 + homeScoreQ2Behinds + homeScoreQ1Total
+        val awayScoreQ2Goals = awayPlayerActions.count { it.action == "goal" && it.actionQuarter == 2 } + awayScoreQ1Goals
+        val awayScoreQ2Behinds = awayPlayerActions.count { it.action == "behind" && it.actionQuarter == 2 } + awayScoreQ1Behinds
+        val awayScoreQ2Total = awayScoreQ2Goals * 6 + awayScoreQ2Behinds + awayScoreQ1Total
         ui.txtHomeMarks.text = String.format("%d . %d (%d)", homeScoreQ2Goals, homeScoreQ2Behinds, homeScoreQ2Total)
         ui.txtAwayMarks.text = String.format("%d . %d (%d)", awayScoreQ2Goals, awayScoreQ2Behinds, awayScoreQ2Total)
 
-        val homeScoreQ3Goals = homePlayerActions.count { it.action == "goal" && it.actionQuarter == 3 }
-        val homeScoreQ3Behinds = homePlayerActions.count { it.action == "behind" && it.actionQuarter == 3 }
-        val homeScoreQ3Total = homeScoreQ3Goals * 6 + homeScoreQ3Behinds
-        val awayScoreQ3Goals = awayPlayerActions.count { it.action == "goal" && it.actionQuarter == 3 }
-        val awayScoreQ3Behinds = awayPlayerActions.count { it.action == "behind" && it.actionQuarter == 3 }
-        val awayScoreQ3Total = awayScoreQ3Goals * 6 + awayScoreQ3Behinds
+        val homeScoreQ3Goals = homePlayerActions.count { it.action == "goal" && it.actionQuarter == 3 } + homeScoreQ2Goals
+        val homeScoreQ3Behinds = homePlayerActions.count { it.action == "behind" && it.actionQuarter == 3 } + homeScoreQ2Behinds
+        val homeScoreQ3Total = homeScoreQ3Goals * 6 + homeScoreQ3Behinds + homeScoreQ2Total
+        val awayScoreQ3Goals = awayPlayerActions.count { it.action == "goal" && it.actionQuarter == 3 } + awayScoreQ2Goals
+        val awayScoreQ3Behinds = awayPlayerActions.count { it.action == "behind" && it.actionQuarter == 3 } + awayScoreQ2Behinds
+        val awayScoreQ3Total = awayScoreQ3Goals * 6 + awayScoreQ3Behinds + awayScoreQ2Total
         ui.txtHomeTackles.text = String.format("%d . %d (%d)", homeScoreQ3Goals, homeScoreQ3Behinds, homeScoreQ3Total)
         ui.txtAwayTackles.text = String.format("%d . %d (%d)", awayScoreQ3Goals, awayScoreQ3Behinds, awayScoreQ3Total)
 
-        val homeScoreFinalGoals = homePlayerActions.count { it.action == "goal" }
-        val homeScoreFinalBehinds = homePlayerActions.count { it.action == "behind" }
-        val homeScoreFinalTotal = homeScoreFinalGoals * 6 + homeScoreFinalBehinds
-        val awayScoreFinalGoals = awayPlayerActions.count { it.action == "goal" }
-        val awayScoreFinalBehinds = awayPlayerActions.count { it.action == "behind" }
-        val awayScoreFinalTotal = awayScoreFinalGoals * 6 + awayScoreFinalBehinds
+        val homeScoreFinalGoals = homePlayerActions.count { it.action == "goal" } + homeScoreQ3Goals
+        val homeScoreFinalBehinds = homePlayerActions.count { it.action == "behind" } + homeScoreQ3Behinds
+        val homeScoreFinalTotal = homeScoreFinalGoals * 6 + homeScoreFinalBehinds + homeScoreQ3Total
+        val awayScoreFinalGoals = awayPlayerActions.count { it.action == "goal" } + awayScoreQ3Goals
+        val awayScoreFinalBehinds = awayPlayerActions.count { it.action == "behind" } + awayScoreQ3Behinds
+        val awayScoreFinalTotal = awayScoreFinalGoals * 6 + awayScoreFinalBehinds + awayScoreQ3Total
         ui.txtHomeScore.text = String.format("%d . %d (%d)", homeScoreFinalGoals, homeScoreFinalBehinds, homeScoreFinalTotal)
         ui.txtAwayScore.text = String.format("%d . %d (%d)", awayScoreFinalGoals, awayScoreFinalBehinds, awayScoreFinalTotal)
 
