@@ -83,16 +83,38 @@ class StatsComparisonActivity : AppCompatActivity() {
         }
     }
 
-    private  fun resetStats() {
-        ui.txtHomeDisposals.text = "0"
-        ui.txtHomeMarks.text = "0"
-        ui.txtHomeTackles.text = "0"
-        ui.txtHomeScore.text = "0 . 0 (0)"
+    private  fun resetStats(isQuarterView: Boolean = false) {
+        if (isQuarterView) {
+            ui.txtDisposals.text = "Q1"
+            ui.txtMarks.text = "Q2"
+            ui.txtTackles.text = "Q3"
+            ui.txtScore.text = "Final"
 
-        ui.txtAwayDisposals.text = "0"
-        ui.txtAwayMarks.text = "0"
-        ui.txtAwayTackles.text = "0"
-        ui.txtAwayScore.text = "0 . 0 (0)"
+            ui.txtHomeDisposals.text = "0 . 0 (0)"
+            ui.txtHomeMarks.text = "0 . 0 (0)"
+            ui.txtHomeTackles.text = "0 . 0 (0)"
+            ui.txtHomeScore.text = "0 . 0 (0)"
+
+            ui.txtAwayDisposals.text = "0 . 0 (0)"
+            ui.txtAwayMarks.text = "0 . 0 (0)"
+            ui.txtAwayTackles.text = "0 . 0 (0)"
+            ui.txtAwayScore.text = "0 . 0 (0)"
+        } else {
+            ui.txtDisposals.text = "Disposals"
+            ui.txtMarks.text = "Marks"
+            ui.txtTackles.text = "Tackles"
+            ui.txtScore.text = "Score"
+
+            ui.txtHomeDisposals.text = "0"
+            ui.txtHomeMarks.text = "0"
+            ui.txtHomeTackles.text = "0"
+            ui.txtHomeScore.text = "0 . 0 (0)"
+
+            ui.txtAwayDisposals.text = "0"
+            ui.txtAwayMarks.text = "0"
+            ui.txtAwayTackles.text = "0"
+            ui.txtAwayScore.text = "0 . 0 (0)"
+        }
 
         ui.txtHomeDisposals.setTextColor(ContextCompat.getColor(this, R.color.black))
         ui.txtAwayDisposals.setTextColor(ContextCompat.getColor(this, R.color.black))
@@ -102,14 +124,13 @@ class StatsComparisonActivity : AppCompatActivity() {
         ui.txtAwayTackles.setTextColor(ContextCompat.getColor(this, R.color.black))
         ui.txtHomeScore.setTextColor(ContextCompat.getColor(this, R.color.black))
         ui.txtAwayScore.setTextColor(ContextCompat.getColor(this, R.color.black))
+
+        ui.txtHomeScore.setTypeface(ui.txtHomeScore.typeface, android.graphics.Typeface.NORMAL)
+        ui.txtAwayScore.setTypeface(ui.txtAwayScore.typeface, android.graphics.Typeface.NORMAL)
     }
 
     private fun calculateQuarterScoresAndRenderStats(isWholeTeam: Boolean = false) {
-        // Update text UI for quarter stats
-        ui.txtDisposals.text = "Q1"
-        ui.txtMarks.text = "Q2"
-        ui.txtTackles.text = "Q3"
-        ui.txtScore.text = "Final"
+        resetStats(true)
 
         // Check if is whole team selected or not
         var homePlayerActions = matchObject.home.actions
@@ -117,7 +138,6 @@ class StatsComparisonActivity : AppCompatActivity() {
 
         if (!isWholeTeam) {
             if (selectedPositionHomeTeam == RecyclerView.NO_POSITION || selectedPositionAwayTeam == RecyclerView.NO_POSITION) {
-                resetStats()
                 Log.e("StatsComparisonActivity", "Invalid player positions: Home - $selectedPositionHomeTeam, Away - $selectedPositionAwayTeam")
                 return
             }
@@ -210,25 +230,26 @@ class StatsComparisonActivity : AppCompatActivity() {
 
             // Make the higher score bold
             ui.txtHomeScore.setTypeface(ui.txtHomeScore.typeface, android.graphics.Typeface.BOLD)
+            ui.txtAwayScore.setTypeface(ui.txtAwayScore.typeface, android.graphics.Typeface.NORMAL)
         } else if (homeScoreFinalTotal < awayScoreFinalTotal) {
             ui.txtHomeScore.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
             ui.txtAwayScore.setTextColor(ContextCompat.getColor(this, R.color.green))
 
             // Make the higher score bold
             ui.txtAwayScore.setTypeface(ui.txtAwayScore.typeface, android.graphics.Typeface.BOLD)
+            ui.txtHomeScore.setTypeface(ui.txtHomeScore.typeface, android.graphics.Typeface.NORMAL)
         } else {
             ui.txtHomeScore.setTextColor(ContextCompat.getColor(this, R.color.black))
             ui.txtAwayScore.setTextColor(ContextCompat.getColor(this, R.color.black))
+
+            ui.txtHomeScore.setTypeface(ui.txtHomeScore.typeface, android.graphics.Typeface.NORMAL)
+            ui.txtAwayScore.setTypeface(ui.txtAwayScore.typeface, android.graphics.Typeface.NORMAL)
         }
     }
 
     @SuppressLint("SetTextI18n", "DefaultLocale")
     private fun calculateActionsAndRenderStats(isWholeTeam: Boolean = false) {
-        // Update text UI for action stats
-        ui.txtDisposals.text = "Disposals"
-        ui.txtMarks.text = "Marks"
-        ui.txtTackles.text = "Tackles"
-        ui.txtScore.text = "Score"
+        resetStats()
 
         // Check if is whole team selected or not
         var homePlayerActions = matchObject.home.actions
@@ -236,7 +257,6 @@ class StatsComparisonActivity : AppCompatActivity() {
 
         if (!isWholeTeam) {
             if (selectedPositionHomeTeam == RecyclerView.NO_POSITION || selectedPositionAwayTeam == RecyclerView.NO_POSITION) {
-                resetStats()
                 Log.e("StatsComparisonActivity", "Invalid player positions: Home - $selectedPositionHomeTeam, Away - $selectedPositionAwayTeam")
                 return
             }
@@ -317,16 +337,20 @@ class StatsComparisonActivity : AppCompatActivity() {
 
             // Make the higher score bold
             ui.txtHomeScore.setTypeface(ui.txtHomeScore.typeface, android.graphics.Typeface.BOLD)
-
+            ui.txtAwayScore.setTypeface(ui.txtAwayScore.typeface, android.graphics.Typeface.NORMAL)
         } else if ((homePlayerGoals * 6 + homePlayerBehinds) < (awayPlayerGoals * 6 + awayPlayerBehinds)) {
             ui.txtHomeScore.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
             ui.txtAwayScore.setTextColor(ContextCompat.getColor(this, R.color.green))
+
+            // Make the higher score bold
+            ui.txtAwayScore.setTypeface(ui.txtAwayScore.typeface, android.graphics.Typeface.BOLD)
+            ui.txtHomeScore.setTypeface(ui.txtHomeScore.typeface, android.graphics.Typeface.NORMAL)
         } else {
             ui.txtHomeScore.setTextColor(ContextCompat.getColor(this, R.color.black))
             ui.txtAwayScore.setTextColor(ContextCompat.getColor(this, R.color.black))
 
-            // Make the higher score bold
-            ui.txtAwayScore.setTypeface(ui.txtAwayScore.typeface, android.graphics.Typeface.BOLD)
+            ui.txtHomeScore.setTypeface(ui.txtHomeScore.typeface, android.graphics.Typeface.NORMAL)
+            ui.txtAwayScore.setTypeface(ui.txtAwayScore.typeface, android.graphics.Typeface.NORMAL)
         }
     }
 
