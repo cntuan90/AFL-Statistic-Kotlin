@@ -20,8 +20,15 @@ import com.google.firebase.firestore.toObject
 import au.edu.utas.kit305.tutorial05.ToastUtils
 
 const val MATCH_INDEX = "Match_Index"
+// Team Spinner
 const val HOME = "Home"
 const val AWAY = "Away"
+// Quarter Spinner
+const val ALL = "All"
+const val Q1 = "Q1"
+const val Q2 = "Q2"
+const val Q3 = "Q3"
+const val FINAL = "Final"
 const val FIREBASE_TAG = "FirebaseLogging"
 const val PLAYER_INDEX = "Player_Index"
 const val PLAYER_TEAM = "Player_Team"

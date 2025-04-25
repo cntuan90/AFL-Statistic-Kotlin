@@ -3,7 +3,9 @@ package au.edu.utas.kit305.tutorial05
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.util.Log
+import android.view.View
 import android.view.ViewGroup
+import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.Spinner
@@ -27,7 +29,6 @@ class StatsComparisonActivity : AppCompatActivity() {
         ui = ActivityStatsComparisonBinding.inflate(layoutInflater)
         setContentView(ui.root)
 
-
         val quarterArray = resources.getStringArray(R.array.quarter_array)
         // Create an ArrayAdapter using the string array and a default spinner layout
         val quarterAdapter = ArrayAdapter(this, R.layout.spinner_item, quarterArray)
@@ -35,6 +36,27 @@ class StatsComparisonActivity : AppCompatActivity() {
         val quarterSpinner: Spinner = findViewById(R.id.quarterSpinner)
         // Apply the adapter to the spinner
         quarterSpinner.adapter = quarterAdapter
+
+
+        // Set an OnItemSelectedListener on the spinner
+        quarterSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
+                    val filter = parent.getItemAtPosition(position).toString()
+                    Log.d("TAG", "Selected Quarter: $filter")
+
+                    // Check if Quarter View Switch is checked
+                    if (ui.switchView.isChecked) {
+                        calculateQuarterScoresAndRenderStats(ui.switchTeam.isChecked, filter)
+                    } else {
+                        calculateActionsAndRenderStats(ui.switchTeam.isChecked, filter)
+                    }
+                 }
+
+            override fun onNothingSelected(parent: AdapterView<*>) {
+                // Do nothing
+            }
+        }
+
 
 
         // get the match object using id from intent
@@ -141,12 +163,18 @@ class StatsComparisonActivity : AppCompatActivity() {
         ui.txtAwayScore.setTypeface(ui.txtAwayScore.typeface, android.graphics.Typeface.NORMAL)
     }
 
-    private fun calculateQuarterScoresAndRenderStats(isWholeTeam: Boolean = false) {
+    private fun calculateQuarterScoresAndRenderStats(isWholeTeam: Boolean = false, filter: String = "") {
         resetStats(true)
 
         // Check if is whole team selected or not
         var homePlayerActions = matchObject.home.actions
         var awayPlayerActions = matchObject.away.actions
+
+        // Filter actions based on the selected quarter
+        if (filter.isNotEmpty()) {
+            homePlayerActions = handleFilter(homePlayerActions, filter)
+            awayPlayerActions = handleFilter(awayPlayerActions, filter)
+        }
 
         if (!isWholeTeam) {
             if (selectedPositionHomeTeam == RecyclerView.NO_POSITION || selectedPositionAwayTeam == RecyclerView.NO_POSITION) {
@@ -177,28 +205,28 @@ class StatsComparisonActivity : AppCompatActivity() {
 
         val homeScoreQ2Goals = homePlayerActions.count { it.action == "goal" && it.actionQuarter == 2 } + homeScoreQ1Goals
         val homeScoreQ2Behinds = homePlayerActions.count { it.action == "behind" && it.actionQuarter == 2 } + homeScoreQ1Behinds
-        val homeScoreQ2Total = homeScoreQ2Goals * 6 + homeScoreQ2Behinds + homeScoreQ1Total
+        val homeScoreQ2Total = homeScoreQ2Goals * 6 + homeScoreQ2Behinds
         val awayScoreQ2Goals = awayPlayerActions.count { it.action == "goal" && it.actionQuarter == 2 } + awayScoreQ1Goals
         val awayScoreQ2Behinds = awayPlayerActions.count { it.action == "behind" && it.actionQuarter == 2 } + awayScoreQ1Behinds
-        val awayScoreQ2Total = awayScoreQ2Goals * 6 + awayScoreQ2Behinds + awayScoreQ1Total
+        val awayScoreQ2Total = awayScoreQ2Goals * 6 + awayScoreQ2Behinds
         ui.txtHomeMarks.text = String.format("%d . %d (%d)", homeScoreQ2Goals, homeScoreQ2Behinds, homeScoreQ2Total)
         ui.txtAwayMarks.text = String.format("%d . %d (%d)", awayScoreQ2Goals, awayScoreQ2Behinds, awayScoreQ2Total)
 
         val homeScoreQ3Goals = homePlayerActions.count { it.action == "goal" && it.actionQuarter == 3 } + homeScoreQ2Goals
         val homeScoreQ3Behinds = homePlayerActions.count { it.action == "behind" && it.actionQuarter == 3 } + homeScoreQ2Behinds
-        val homeScoreQ3Total = homeScoreQ3Goals * 6 + homeScoreQ3Behinds + homeScoreQ2Total
+        val homeScoreQ3Total = homeScoreQ3Goals * 6 + homeScoreQ3Behinds
         val awayScoreQ3Goals = awayPlayerActions.count { it.action == "goal" && it.actionQuarter == 3 } + awayScoreQ2Goals
         val awayScoreQ3Behinds = awayPlayerActions.count { it.action == "behind" && it.actionQuarter == 3 } + awayScoreQ2Behinds
-        val awayScoreQ3Total = awayScoreQ3Goals * 6 + awayScoreQ3Behinds + awayScoreQ2Total
+        val awayScoreQ3Total = awayScoreQ3Goals * 6 + awayScoreQ3Behinds
         ui.txtHomeTackles.text = String.format("%d . %d (%d)", homeScoreQ3Goals, homeScoreQ3Behinds, homeScoreQ3Total)
         ui.txtAwayTackles.text = String.format("%d . %d (%d)", awayScoreQ3Goals, awayScoreQ3Behinds, awayScoreQ3Total)
 
-        val homeScoreFinalGoals = homePlayerActions.count { it.action == "goal" } + homeScoreQ3Goals
-        val homeScoreFinalBehinds = homePlayerActions.count { it.action == "behind" } + homeScoreQ3Behinds
-        val homeScoreFinalTotal = homeScoreFinalGoals * 6 + homeScoreFinalBehinds + homeScoreQ3Total
-        val awayScoreFinalGoals = awayPlayerActions.count { it.action == "goal" } + awayScoreQ3Goals
-        val awayScoreFinalBehinds = awayPlayerActions.count { it.action == "behind" } + awayScoreQ3Behinds
-        val awayScoreFinalTotal = awayScoreFinalGoals * 6 + awayScoreFinalBehinds + awayScoreQ3Total
+        val homeScoreFinalGoals = homePlayerActions.count { it.action == "goal" && it.actionQuarter == 4} + homeScoreQ3Goals
+        val homeScoreFinalBehinds = homePlayerActions.count { it.action == "behind" && it.actionQuarter == 4} + homeScoreQ3Behinds
+        val homeScoreFinalTotal = homeScoreFinalGoals * 6 + homeScoreFinalBehinds
+        val awayScoreFinalGoals = awayPlayerActions.count { it.action == "goal" && it.actionQuarter == 4} + awayScoreQ3Goals
+        val awayScoreFinalBehinds = awayPlayerActions.count { it.action == "behind" && it.actionQuarter == 4} + awayScoreQ3Behinds
+        val awayScoreFinalTotal = awayScoreFinalGoals * 6 + awayScoreFinalBehinds
         ui.txtHomeScore.text = String.format("%d . %d (%d)", homeScoreFinalGoals, homeScoreFinalBehinds, homeScoreFinalTotal)
         ui.txtAwayScore.text = String.format("%d . %d (%d)", awayScoreFinalGoals, awayScoreFinalBehinds, awayScoreFinalTotal)
 
@@ -259,13 +287,29 @@ class StatsComparisonActivity : AppCompatActivity() {
         }
     }
 
+    private fun handleFilter (actions: MutableList<Action>, filter: String): MutableList<Action> {
+        return when (filter) {
+            Q1 -> actions.filter { it.actionQuarter == 1 }.toMutableList()
+            Q2 -> actions.filter { it.actionQuarter == 2 }.toMutableList()
+            Q3 -> actions.filter { it.actionQuarter == 3 }.toMutableList()
+            FINAL -> actions.filter { it.actionQuarter == 4 }.toMutableList()
+            else -> actions
+        }
+    }
+
     @SuppressLint("SetTextI18n", "DefaultLocale")
-    private fun calculateActionsAndRenderStats(isWholeTeam: Boolean = false) {
+    private fun calculateActionsAndRenderStats(isWholeTeam: Boolean = false, filter: String = "") {
         resetStats()
 
         // Check if is whole team selected or not
         var homePlayerActions = matchObject.home.actions
         var awayPlayerActions = matchObject.away.actions
+
+        // Filter actions based on the selected quarter
+        if (filter.isNotEmpty()) {
+            homePlayerActions = handleFilter(homePlayerActions, filter)
+            awayPlayerActions = handleFilter(awayPlayerActions, filter)
+        }
 
         if (!isWholeTeam) {
             if (selectedPositionHomeTeam == RecyclerView.NO_POSITION || selectedPositionAwayTeam == RecyclerView.NO_POSITION) {
