@@ -207,9 +207,15 @@ class StatsComparisonActivity : AppCompatActivity() {
         if (homeScoreFinalTotal > awayScoreFinalTotal) {
             ui.txtHomeScore.setTextColor(ContextCompat.getColor(this, R.color.green))
             ui.txtAwayScore.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
+
+            // Make the higher score bold
+            ui.txtHomeScore.setTypeface(ui.txtHomeScore.typeface, android.graphics.Typeface.BOLD)
         } else if (homeScoreFinalTotal < awayScoreFinalTotal) {
             ui.txtHomeScore.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
             ui.txtAwayScore.setTextColor(ContextCompat.getColor(this, R.color.green))
+
+            // Make the higher score bold
+            ui.txtAwayScore.setTypeface(ui.txtAwayScore.typeface, android.graphics.Typeface.BOLD)
         } else {
             ui.txtHomeScore.setTextColor(ContextCompat.getColor(this, R.color.black))
             ui.txtAwayScore.setTextColor(ContextCompat.getColor(this, R.color.black))
@@ -308,12 +314,19 @@ class StatsComparisonActivity : AppCompatActivity() {
         if ((homePlayerGoals * 6 + homePlayerBehinds) > (awayPlayerGoals * 6 + awayPlayerBehinds)) {
             ui.txtHomeScore.setTextColor(ContextCompat.getColor(this, R.color.green))
             ui.txtAwayScore.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
+
+            // Make the higher score bold
+            ui.txtHomeScore.setTypeface(ui.txtHomeScore.typeface, android.graphics.Typeface.BOLD)
+
         } else if ((homePlayerGoals * 6 + homePlayerBehinds) < (awayPlayerGoals * 6 + awayPlayerBehinds)) {
             ui.txtHomeScore.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
             ui.txtAwayScore.setTextColor(ContextCompat.getColor(this, R.color.green))
         } else {
             ui.txtHomeScore.setTextColor(ContextCompat.getColor(this, R.color.black))
             ui.txtAwayScore.setTextColor(ContextCompat.getColor(this, R.color.black))
+
+            // Make the higher score bold
+            ui.txtAwayScore.setTypeface(ui.txtAwayScore.typeface, android.graphics.Typeface.BOLD)
         }
     }
 
