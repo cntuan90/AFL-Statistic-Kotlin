@@ -290,6 +290,12 @@ class RecordActionActivity : AppCompatActivity() {
 
         ToastUtils.showCustomToast(this, "Quarter $currentQuarter has started", false)
         saveMatchData()
+
+        // The quarter automatically ends after 20 seconds (just for testing - should be 20 minutes)
+        handler.postDelayed({
+            endQuarter()
+        }, 20000) // 20 seconds for demonstration purposes
+
     }
 
     // End the current quarter
