@@ -20,20 +20,13 @@ class EditPlayerActivity : AppCompatActivity() {
         ui = ActivityEditPlayerBinding.inflate(layoutInflater)
         setContentView(ui.root)
 
-        val teamSpinner: Spinner = findViewById(R.id.teamSpinner)
-
+        val teamArray = resources.getStringArray(R.array.team_array)
         // Create an ArrayAdapter using the string array and a default spinner layout
-        val adapter = ArrayAdapter.createFromResource(
-            this,
-            R.array.team_array,
-            android.R.layout.simple_spinner_item
-        )
-
+        val teamAdapter = ArrayAdapter(this, R.layout.spinner_item, teamArray)
         // Specify the layout to use when the list of choices appears
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-
+        val teamSpinner: Spinner = findViewById(R.id.teamSpinner)
         // Apply the adapter to the spinner
-        teamSpinner.adapter = adapter
+        teamSpinner.adapter = teamAdapter
 
         // Get the match object using id from intent
         val matchID = intent.getIntExtra(MATCH_INDEX, -1)
@@ -49,13 +42,13 @@ class EditPlayerActivity : AppCompatActivity() {
 
             // Set the spinner to the team selected
             if (team == HOME) {
-                teamSpinner.setSelection(adapter.getPosition(HOME))
+                teamSpinner.setSelection(teamAdapter.getPosition(HOME))
 
                 ui.txtPlayerName.setText(items[matchID].home.players[playerIndex].playerName)
                 // Format the position number according to locale settings
                 ui.txtPositionNumber.setText(String.format(Locale.getDefault(), "%d", items[matchID].home.players[playerIndex].positionNumber))
             } else if (team == AWAY) {
-                teamSpinner.setSelection(adapter.getPosition(AWAY))
+                teamSpinner.setSelection(teamAdapter.getPosition(AWAY))
 
                 ui.txtPlayerName.setText(items[matchID].away.players[playerIndex].playerName)
                 // Format the position number according to locale settings
@@ -66,7 +59,7 @@ class EditPlayerActivity : AppCompatActivity() {
         } else {
             // Update title to Add Player
             ui.txtEditPlayer.text = "ADD PLAYER"
-            teamSpinner.setSelection(adapter.getPosition(HOME))
+            teamSpinner.setSelection(teamAdapter.getPosition(HOME))
             teamSpinner.isEnabled = true
         }
 

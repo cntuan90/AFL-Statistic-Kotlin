@@ -27,17 +27,12 @@ class StatsComparisonActivity : AppCompatActivity() {
         ui = ActivityStatsComparisonBinding.inflate(layoutInflater)
         setContentView(ui.root)
 
+
         val quarterArray = resources.getStringArray(R.array.quarter_array)
         // Create an ArrayAdapter using the string array and a default spinner layout
         val quarterAdapter = ArrayAdapter(this, R.layout.spinner_item, quarterArray)
-//        val adapter = ArrayAdapter.createFromResource(
-//            this,
-//            R.array.quarter_array,
-//            android.R.layout.simple_spinner_item
-//        )
-        val quarterSpinner: Spinner = findViewById(R.id.quarterSpinner)
         // Specify the layout to use when the list of choices appears
-//        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        val quarterSpinner: Spinner = findViewById(R.id.quarterSpinner)
         // Apply the adapter to the spinner
         quarterSpinner.adapter = quarterAdapter
 
