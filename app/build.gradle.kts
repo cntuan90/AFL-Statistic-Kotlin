@@ -51,4 +51,6 @@ dependencies {
 
     implementation(platform("com.google.firebase:firebase-bom:32.7.1"))
     implementation("com.google.firebase:firebase-firestore:25.0.0")
+    // ViewPager2
+    implementation("androidx.viewpager2:viewpager2:1.1.0")
 }

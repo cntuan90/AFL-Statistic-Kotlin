@@ -9,8 +9,11 @@ import android.widget.TableLayout
 import android.widget.TableRow
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
+import androidx.viewpager2.adapter.FragmentStateAdapter
 import au.edu.utas.kit305.tutorial05.MainActivity.MatchAdapter
 import au.edu.utas.kit305.tutorial05.databinding.ActivityHistoryBinding
+import com.google.android.material.tabs.TabLayoutMediator
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.firestore.toObject
 import com.google.firebase.ktx.Firebase
@@ -23,6 +26,26 @@ class HistoryActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         ui = ActivityHistoryBinding.inflate(layoutInflater)
         setContentView(ui.root)
+
+
+        val fragments = listOf(
+            HistoryFragment(),
+            SummaryFragment(),
+            TimelineFragment(),
+        )
+
+        val adapter = ViewPagerAdapter(this, fragments)
+        ui.viewPager.adapter = adapter
+
+        TabLayoutMediator(ui.tabLayout, ui.viewPager) { tab, position ->
+            tab.text = when (position) {
+            0 -> "Tab 1"
+            1 -> "Tab 2"
+            2 -> "Tab 3"
+            else -> null
+            }
+            }.attach()
+
 
         val db = Firebase.firestore
         val matchesCollection = db.collection("matches")
@@ -203,4 +226,14 @@ class HistoryActivity : AppCompatActivity() {
             else -> actions
         }
     }
+
+
+    private inner class ViewPagerAdapter(
+        fa: AppCompatActivity,
+    private val fragments: List<Fragment>
+    ) : FragmentStateAdapter(fa) {
+        override fun getItemCount(): Int = fragments.size
+        override fun createFragment(position: Int): Fragment = fragments[position]
+        }
+
 }

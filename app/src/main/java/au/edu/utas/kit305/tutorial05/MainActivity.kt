@@ -12,12 +12,17 @@ import android.widget.Button
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.viewpager.widget.ViewPager
 import au.edu.utas.kit305.tutorial05.databinding.ActivityMainBinding
 import au.edu.utas.kit305.tutorial05.databinding.MyListItemBinding
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 import com.google.firebase.firestore.toObject
 import au.edu.utas.kit305.tutorial05.ToastUtils
+import com.example.week05tabs.ui.main.SectionsPagerAdapter
+import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.tabs.TabLayout
 
 const val MATCH_INDEX = "Match_Index"
 // Team Spinner
@@ -44,7 +49,6 @@ class MainActivity : AppCompatActivity()
         super.onCreate(savedInstanceState)
         ui = ActivityMainBinding.inflate(layoutInflater)
         setContentView(ui.root)
-
 
         ui.lblMatchCount.text = "${items.size} Matches"
         ui.myList.adapter = MatchAdapter(this, matches = items)
