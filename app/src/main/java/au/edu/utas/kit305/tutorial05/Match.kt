@@ -1,5 +1,6 @@
 package au.edu.utas.kit305.tutorial05
 
+import android.media.Image
 import com.google.firebase.firestore.Exclude
 
 class Match(
@@ -28,6 +29,7 @@ data class Team(
 data class Player(
     var playerName: String = "",
     var positionNumber: Int = 0,
+    var image: String = "",
 )
 
 data class Action(

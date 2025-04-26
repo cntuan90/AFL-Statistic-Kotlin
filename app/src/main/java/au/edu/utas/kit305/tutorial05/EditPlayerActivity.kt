@@ -1,18 +1,56 @@
 package au.edu.utas.kit305.tutorial05
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.util.Log
 import android.widget.ArrayAdapter
+import android.widget.ImageView
 import android.widget.Spinner
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import au.edu.utas.kit305.tutorial05.databinding.ActivityEditPlayerBinding
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
+import java.io.File
+import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
+import kotlin.math.max
+import kotlin.math.min
 
 class EditPlayerActivity : AppCompatActivity() {
     private lateinit var ui : ActivityEditPlayerBinding
+
+    //step 5
+    private val getPermissionResult = registerForActivityResult(ActivityResultContracts.RequestPermission()) { result : Boolean ->
+        if (result) {
+            // Permission is granted.
+            takeAPicture()
+        } else {
+            Toast.makeText(this, "Cannot access camera, permission denied", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    //step 6, part 2
+    private val getCameraResult = registerForActivityResult(ActivityResultContracts.TakePicture()) { result: Boolean  ->
+        //step 7, part 1
+        if (result)
+        {
+            setPic(ui.imgPlayer)
+        }
+    }
 
     @SuppressLint("SimpleDateFormat")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,17 +101,6 @@ class EditPlayerActivity : AppCompatActivity() {
             teamSpinner.isEnabled = true
         }
 
-//        // Set text to fields based on player object and team
-//        if (team == HOME) {
-//            ui.txtPlayerName.setText(items[matchID].home.players[playerIndex].playerName)
-//            // Format the position number according to locale settings
-//            ui.txtPositionNumber.setText(String.format(Locale.getDefault(), "%d", items[matchID].home.players[playerIndex].positionNumber))
-//        } else if (team == AWAY) {
-//            ui.txtPlayerName.setText(items[matchID].away.players[playerIndex].playerName)
-//            // Format the position number according to locale settings
-//            ui.txtPositionNumber.setText(String.format(Locale.getDefault(), "%d", items[matchID].away.players[playerIndex].positionNumber))
-//        }
-
         val matchObject = items[matchID]
         val db = Firebase.firestore
         val matchesCollection = db.collection("matches")
@@ -85,11 +112,11 @@ class EditPlayerActivity : AppCompatActivity() {
             // Check if the position number already exists in the team except for the current player
             val positionNumberExists = if (selectedTeam == HOME) {
                 Log.e(FIREBASE_TAG, "Home Team: ${ui.txtPositionNumber.text.toString().toInt()}")
-                matchObject.home.players.any { it.positionNumber == ui.txtPositionNumber.text.toString().toInt()}
-//                matchObject.home.players.any { it.positionNumber == ui.txtPositionNumber.text.toString().toInt() && it != matchObject.home.players[playerIndex] }
+//                matchObject.home.players.any { it.positionNumber == ui.txtPositionNumber.text.toString().toInt()}
+                matchObject.home.players.any { it.positionNumber == ui.txtPositionNumber.text.toString().toInt() && it != matchObject.home.players[playerIndex] }
             } else if (selectedTeam == AWAY) {
-                matchObject.away.players.any { it.positionNumber == ui.txtPositionNumber.text.toString().toInt()}
-//                matchObject.away.players.any { it.positionNumber == ui.txtPositionNumber.text.toString().toInt() && it != matchObject.away.players[playerIndex] }
+//                matchObject.away.players.any { it.positionNumber == ui.txtPositionNumber.text.toString().toInt()}
+                matchObject.away.players.any { it.positionNumber == ui.txtPositionNumber.text.toString().toInt() && it != matchObject.away.players[playerIndex] }
             } else {
                 false
             }
@@ -166,5 +193,109 @@ class EditPlayerActivity : AppCompatActivity() {
 
             }
         }
+
+        ui.btnCamera.setOnClickListener {
+            requestToTakeAPicture()
+        }
+    }
+
+
+    //step 4
+    @RequiresApi(Build.VERSION_CODES.M)
+    private fun requestToTakeAPicture()
+    {
+        getPermissionResult.launch(Manifest.permission.CAMERA)
+    }
+
+    //step 6, part 1
+    private fun takeAPicture() {
+
+        //try {
+        val photoFile: File = createImageFile()
+        val photoURI: Uri = FileProvider.getUriForFile(
+            this,
+            "com.example.week05camera",
+            photoFile
+        )
+        Log.e(FIREBASE_TAG, "Photo URI: $photoURI")
+        getCameraResult.launch(photoURI)
+        //} catch (e: Exception) {}
+    }
+
+    //step 6, part 3
+    private lateinit var currentPhotoPath: String
+
+    @Throws(IOException::class)
+    private fun createImageFile(): File {
+        // Create an image file name
+        val timeStamp: String = SimpleDateFormat("yyyyMMdd_HHmmss").format(Date())
+        val storageDir: File = getExternalFilesDir(Environment.DIRECTORY_PICTURES)!!
+        return File.createTempFile(
+            "JPEG_${timeStamp}_", /* prefix */
+            ".jpg", /* suffix */
+            storageDir /* directory */
+        ).apply {
+            // Save a file: path for use with ACTION_VIEW intents
+            currentPhotoPath = absolutePath
+        }
+    }
+
+    //step 7, part 2
+    private fun setPic(imageView: ImageView) {
+        // Get the dimensions of the View
+        val targetW: Int = imageView.measuredWidth
+        val targetH: Int = imageView.measuredHeight
+
+        val bmOptions = BitmapFactory.Options().apply {
+            // Get the dimensions of the bitmap
+            inJustDecodeBounds = true
+
+            BitmapFactory.decodeFile(currentPhotoPath, this)
+
+            val photoW: Int = outWidth
+            val photoH: Int = outHeight
+
+            // Determine how much to scale down the image
+            val scaleFactor: Int = max(1, min(photoW / targetW, photoH / targetH))
+
+            // Decode the image file into a Bitmap sized to fill the View
+            inJustDecodeBounds = false
+            inSampleSize = scaleFactor
+        }
+        BitmapFactory.decodeFile(currentPhotoPath, bmOptions)?.also { bitmap ->
+            val rotatedBitmap = rotateBitmapIfRequired(bitmap, currentPhotoPath)
+            imageView.setImageBitmap(rotatedBitmap)
+        }
+    }
+
+    // Rotate the bitmap if required
+    private fun rotateBitmapIfRequired(bitmap: Bitmap, photoPath: String): Bitmap {
+        val exif: ExifInterface
+        try {
+            exif = ExifInterface(photoPath)
+            } catch (e: IOException) {
+            e.printStackTrace()
+            return bitmap
+            }
+
+        val orientation = exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_UNDEFINED)
+        return when (orientation) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> rotateBitmap(bitmap, 90)
+            ExifInterface.ORIENTATION_ROTATE_180 -> rotateBitmap(bitmap, 180)
+            ExifInterface.ORIENTATION_ROTATE_270 -> rotateBitmap(bitmap, 270)
+            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> flipBitmap(bitmap, true, false)
+            ExifInterface.ORIENTATION_FLIP_VERTICAL -> flipBitmap(bitmap, false, true)
+            else -> bitmap
+            }
+    }
+
+    private fun rotateBitmap(bitmap: Bitmap, degrees: Int): Bitmap {
+        val matrix = Matrix().apply { postRotate(degrees.toFloat()) }
+        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+    }
+
+    private fun flipBitmap(bitmap: Bitmap, horizontal: Boolean, vertical: Boolean): Bitmap {
+        val matrix = Matrix().apply { postScale(if (horizontal) -1f else 1f, if (vertical) -1f else 1f) }
+        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
     }
 }
