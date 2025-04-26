@@ -30,6 +30,9 @@ class RecordActionActivity : AppCompatActivity() {
     private var startTime = 0L
     private var lastAction: Action? = null
     private var matchStarted = false
+//    private var homeScore: String? = null
+//    private var awayScore: String? = null
+//    private var winner: String? = null
     private lateinit var runnable: Runnable
     private lateinit var matchObject: Match
 
@@ -201,13 +204,23 @@ class RecordActionActivity : AppCompatActivity() {
         if (homeGoals * 6 + homeBehinds > awayGoals * 6 + awayBehinds) {
             ui.txtHomeTeamScore.setTextColor(ContextCompat.getColor(this, R.color.green))
             ui.txtAwayTeamScore.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
+
+            matchObject.winner = matchObject.home.name
         } else if (homeGoals * 6 + homeBehinds < awayGoals * 6 + awayBehinds) {
             ui.txtHomeTeamScore.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
             ui.txtAwayTeamScore.setTextColor(ContextCompat.getColor(this, R.color.green))
+
+            matchObject.winner = matchObject.away.name
         } else {
             ui.txtHomeTeamScore.setTextColor(ContextCompat.getColor(this, R.color.black))
             ui.txtAwayTeamScore.setTextColor(ContextCompat.getColor(this, R.color.black))
+
+            matchObject.winner = "Draw"
         }
+
+        // Update the match object with the scores
+        matchObject.homeScore = "${homeGoals} . ${homeBehinds} (${homeGoals * 6 + homeBehinds})"
+        matchObject.awayScore = "${awayGoals} . ${awayBehinds} (${awayGoals * 6 + awayBehinds})"
     }
 
     // Record the action for the selected player
@@ -354,6 +367,7 @@ class RecordActionActivity : AppCompatActivity() {
                 "status", status,
                 "matchStarted", matchStarted,
                 "lastAction", lastAction,
+                "homeScore", matchObject.homeScore,
 //                "selectedTeam", selectedTeam
             ).addOnSuccessListener {
                 Log.d("RecordActionActivity", "Match data updated successfully")

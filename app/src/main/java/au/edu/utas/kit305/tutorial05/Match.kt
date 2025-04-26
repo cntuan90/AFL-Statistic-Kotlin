@@ -12,6 +12,9 @@ class Match(
     var startTime: Long = 0L,
     var lastAction: Action? = null,
     var matchStarted: Boolean = false,
+    var homeScore: String = "",
+    var awayScore: String = "",
+    var winner: String = "",
 //    var selectedTeam: String? = null
 )
 

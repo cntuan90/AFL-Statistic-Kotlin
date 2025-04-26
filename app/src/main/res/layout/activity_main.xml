@@ -10,7 +10,7 @@
         android:id="@+id/lblMatchCount"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="4dp"
+        android:layout_marginBottom="10dp"
         android:padding="20dp"
         android:text="X Matches"
         android:textSize="20sp"
@@ -52,5 +52,17 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
+    <Button
+        android:id="@+id/btnHistory"
+        android:layout_width="wrap_content"
+        android:layout_height="70dp"
+        android:layout_marginBottom="10dp"
+        android:backgroundTint="#908A8A"
+        android:text="History"
+        android:textSize="22sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/btnAddMatch"
+        app:layout_constraintStart_toEndOf="@+id/lblMatchCount" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

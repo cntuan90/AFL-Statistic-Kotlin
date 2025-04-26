@@ -87,6 +87,11 @@ class MainActivity : AppCompatActivity()
             startActivity(i)
         }
 
+        // History button action
+        ui.btnHistory.setOnClickListener {
+            val i = Intent(this, HistoryActivity::class.java)
+            startActivity(i)
+        }
     }
 
     inner class MatchHolder(var ui: MyListItemBinding) : RecyclerView.ViewHolder(ui.root) {}
