@@ -33,62 +33,13 @@ import kotlin.math.min
 import android.util.Base64
 import java.io.ByteArrayOutputStream
 
+
+
 class EditPlayerActivity : AppCompatActivity() {
     private lateinit var ui : ActivityEditPlayerBinding
     //step 6, part 3
     private lateinit var currentPhotoPath: String
-
-    // Register the activity result launcher
-    private val getImageResult = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-        if (uri != null) {
-                ui.imgPlayer.setImageURI(uri)
-            } else {
-                Toast.makeText(this, "No image selected", Toast.LENGTH_SHORT).show()
-            }
-        }
-
-    //step 5
-    private val getPermissionResult = registerForActivityResult(ActivityResultContracts.RequestPermission()) { result : Boolean ->
-        if (result) {
-            // Permission is granted.
-            takeAPicture()
-        } else {
-            Toast.makeText(this, "Cannot access camera, permission denied", Toast.LENGTH_LONG).show()
-        }
-    }
-
-    //step 6, part 2
-    private val getCameraResult = registerForActivityResult(ActivityResultContracts.TakePicture()) { result: Boolean  ->
-        //step 7, part 1
-        if (result)
-        {
-            setPic(ui.imgPlayer)
-        }
-    }
-
-    private fun compressAndConvertToBase64(imagePath: String): String {
-        // Decode the image file to a Bitmap
-        val bitmap = BitmapFactory.decodeFile(imagePath)
-
-        // Compress the Bitmap
-        val outputStream = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.JPEG, 50, outputStream) // Adjust the quality as needed
-        val byteArray = outputStream.toByteArray()
-
-        // Convert the compressed image to Base64
-        return Base64.encodeToString(byteArray, Base64.DEFAULT)
-    }
-
-
-    private fun decodeBase64ToBitmap(base64Str: String): Bitmap? {
-        return try {
-                val decodedBytes = Base64.decode(base64Str, Base64.DEFAULT)
-                BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.size)
-            } catch (e: IllegalArgumentException) {
-                null
-            }
-    }
-
+    private var bitMap: Bitmap? = null
 
     @SuppressLint("SimpleDateFormat")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -115,38 +66,49 @@ class EditPlayerActivity : AppCompatActivity() {
         // Get team object using id from intent
         val team = intent.getStringExtra(PLAYER_TEAM)
 
+        val playerObject: Player? = if (team == HOME) {
+            items[matchID].home.players[playerIndex]
+        } else if (team == AWAY) {
+            items[matchID].away.players[playerIndex]
+        } else {
+            null
+        }
+
         // Lock the spinner to the team selected if team is not null
-        if (team != null) {
+        if (team != null && playerObject != null) {
             // Update title to Edit Player
             ui.txtEditPlayer.text = "EDIT PLAYER"
 
             // Set the spinner to the team selected
-            if (team == HOME) {
-                teamSpinner.setSelection(teamAdapter.getPosition(HOME))
+            teamSpinner.setSelection(teamAdapter.getPosition(HOME))
 
-                // Check if the image is empty
-                if (items[matchID].home.players[playerIndex].image.isNotEmpty()) {
-                    // Decode the image from Base64 and set it to the ImageView
-                    val bitmap = decodeBase64ToBitmap(items[matchID].home.players[playerIndex].image)
-                    // Check bitmap null
-                    if (bitmap != null) {
-                        ui.imgPlayer.setImageBitmap(bitmap)
-                    }
+            // Check if the image is empty
+            Log.e("FIREBASE_TAG", "Image: ${playerObject.image}")
+            if (playerObject.image.isNotEmpty()) {
+                // Decode the image from Base64 and set it to the ImageView
+                val getBitmap = decodeBase64ToBitmap(playerObject.image)
+                bitMap = getBitmap
+
+                Log.e("FIREBASE_TAG", "Bitmap: $getBitmap")
+                // Check getBitmap null
+                if (getBitmap != null) {
+                    ui.imgPlayer.setImageBitmap(getBitmap)
                 }
-
-                // Set the player name and position number from the player object
-                ui.txtPlayerName.setText(items[matchID].home.players[playerIndex].playerName)
-                // Format the position number according to locale settings
-                ui.txtPositionNumber.setText(String.format(Locale.getDefault(), "%d", items[matchID].home.players[playerIndex].positionNumber))
-            } else if (team == AWAY) {
-                teamSpinner.setSelection(teamAdapter.getPosition(AWAY))
-
-                ui.txtPlayerName.setText(items[matchID].away.players[playerIndex].playerName)
-                // Format the position number according to locale settings
-                ui.txtPositionNumber.setText(String.format(Locale.getDefault(), "%d", items[matchID].away.players[playerIndex].positionNumber))
             }
+
+            // Set the player name and position number from the player object
+            ui.txtPlayerName.setText(playerObject.playerName)
+            // Format the position number according to locale settings
+            ui.txtPositionNumber.setText(String.format(Locale.getDefault(), "%d", playerObject.positionNumber))
+
             // Disable the spinner if team is not null
             teamSpinner.isEnabled = false
+            // Set the spinner to the team selected
+            if (team == AWAY) {
+                teamSpinner.setSelection(teamAdapter.getPosition(AWAY))
+            } else {
+                teamSpinner.setSelection(teamAdapter.getPosition(HOME))
+            }
         } else {
             // Update title to Add Player
             ui.txtEditPlayer.text = "ADD PLAYER"
@@ -161,20 +123,21 @@ class EditPlayerActivity : AppCompatActivity() {
         ui.btnSave.setOnClickListener {
             val playerName = ui.txtPlayerName.text.toString()
             val selectedTeam = teamSpinner.selectedItem.toString()
-            Log.e("FIREBASE_TAG", "currentPhotoPath: $currentPhotoPath")
+            Log.e("FIREBASE_TAG", "bitMapbitMapbitMap: $bitMap")
 
-//             Convert the image to Base64 Check if the image is empty
-            if (currentPhotoPath.isEmpty()) {
-                Log.e(FIREBASE_TAG, "Image: No image selected")
+            val image = if (bitMap != null) {
+                // Convert the bitmap to Base64
+                val outputStream = ByteArrayOutputStream()
+                bitMap?.compress(Bitmap.CompressFormat.JPEG, 50, outputStream) // Adjust the quality as needed
+                val byteArray = outputStream.toByteArray()
+                Base64.encodeToString(byteArray, Base64.DEFAULT)
             } else {
-                Log.e(FIREBASE_TAG, "Image: Image selected")
+                ""
             }
-            val image = compressAndConvertToBase64(currentPhotoPath)
-            Log.e("FIREBASE_TAG", "Image: $image")
 
             // Check if the position number already exists in the team except for the current player
             val positionNumberExists = if (selectedTeam == HOME) {
-                Log.e(FIREBASE_TAG, "Home Team: ${ui.txtPositionNumber.text.toString().toInt()}")
+                Log.e("FIREBASE_TAG", "Home Team: ${ui.txtPositionNumber.text.toString().toInt()}")
 //                matchObject.home.players.any { it.positionNumber == ui.txtPositionNumber.text.toString().toInt()}
                 matchObject.home.players.any { it.positionNumber == ui.txtPositionNumber.text.toString().toInt() && it != matchObject.home.players[playerIndex] }
             } else if (selectedTeam == AWAY) {
@@ -183,8 +146,6 @@ class EditPlayerActivity : AppCompatActivity() {
             } else {
                 false
             }
-
-            Log.e(FIREBASE_TAG, "Position Number Exists: $positionNumberExists")
 
             // Check empty field and convert to int by if statement
             val positionNumber = if (ui.txtPositionNumber.text.toString().isEmpty()) {
@@ -215,7 +176,7 @@ class EditPlayerActivity : AppCompatActivity() {
                         matchesCollection.document(matchObject.id!!)
                             .update("home.players", matchObject.home.players)
                             .addOnSuccessListener {
-                                Log.d(FIREBASE_TAG, "Successfully updated home team players")
+                                Log.d("FIREBASE_TAG", "Successfully updated home team players")
                                 finish()
                             }
                     } else if (team == AWAY) {
@@ -227,7 +188,7 @@ class EditPlayerActivity : AppCompatActivity() {
                         matchesCollection.document(matchObject.id!!)
                             .update("away.players", matchObject.away.players)
                             .addOnSuccessListener {
-                                Log.d(FIREBASE_TAG, "Successfully updated away team players")
+                                Log.d("FIREBASE_TAG", "Successfully updated away team players")
                                 finish()
                             }
                     }
@@ -261,6 +222,42 @@ class EditPlayerActivity : AppCompatActivity() {
         }
     }
 
+    // Register the activity result launcher
+    private val getImageResult = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        if (uri != null) {
+            ui.imgPlayer.setImageURI(uri)
+        } else {
+            Toast.makeText(this, "No image selected", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    //step 5
+    private val getPermissionResult = registerForActivityResult(ActivityResultContracts.RequestPermission()) { result : Boolean ->
+        if (result) {
+            // Permission is granted.
+            takeAPicture()
+        } else {
+            Toast.makeText(this, "Cannot access camera, permission denied", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    //step 6, part 2
+    private val getCameraResult = registerForActivityResult(ActivityResultContracts.TakePicture()) { result: Boolean  ->
+        //step 7, part 1
+        if (result)
+        {
+            setPic(ui.imgPlayer)
+        }
+    }
+
+    private fun decodeBase64ToBitmap(base64Str: String): Bitmap? {
+        return try {
+            val decodedBytes = Base64.decode(base64Str, Base64.DEFAULT)
+            BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.size)
+        } catch (e: IllegalArgumentException) {
+            null
+        }
+    }
 
     //step 4
     @RequiresApi(Build.VERSION_CODES.M)
@@ -285,11 +282,14 @@ class EditPlayerActivity : AppCompatActivity() {
 
     private fun launchCamera() {
             val photoFile: File = createImageFile()
-            val photoURI: Uri = FileProvider.getUriForFile(
+            val photoURI = FileProvider.getUriForFile(
             this,
             "com.example.week05camera",
             photoFile
             )
+            Log.e("FIREBASE_TAG", "photoFile: $photoFile")
+            Log.e("FIREBASE_TAG", "Photo URI: $photoURI")
+
             getCameraResult.launch(photoURI)
         }
 
@@ -335,7 +335,9 @@ class EditPlayerActivity : AppCompatActivity() {
             inSampleSize = scaleFactor
         }
         BitmapFactory.decodeFile(currentPhotoPath, bmOptions)?.also { bitmap ->
+            // Set the bitmap to the ImageView
             val rotatedBitmap = rotateBitmapIfRequired(bitmap, currentPhotoPath)
+            bitMap = rotatedBitmap
             imageView.setImageBitmap(rotatedBitmap)
         }
     }
