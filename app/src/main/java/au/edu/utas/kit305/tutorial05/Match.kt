@@ -16,7 +16,6 @@ class Match(
     var homeScore: String = "",
     var awayScore: String = "",
     var winner: String = "",
-//    var selectedTeam: String? = null
 )
 
 // Define an array of Players inside Team

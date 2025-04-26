@@ -17,6 +17,7 @@ import android.widget.Spinner
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
 import au.edu.utas.kit305.tutorial05.databinding.ActivityEditPlayerBinding
@@ -29,9 +30,22 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
+import android.util.Base64
+import java.io.ByteArrayOutputStream
 
 class EditPlayerActivity : AppCompatActivity() {
     private lateinit var ui : ActivityEditPlayerBinding
+    //step 6, part 3
+    private lateinit var currentPhotoPath: String
+
+    // Register the activity result launcher
+    private val getImageResult = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        if (uri != null) {
+                ui.imgPlayer.setImageURI(uri)
+            } else {
+                Toast.makeText(this, "No image selected", Toast.LENGTH_SHORT).show()
+            }
+        }
 
     //step 5
     private val getPermissionResult = registerForActivityResult(ActivityResultContracts.RequestPermission()) { result : Boolean ->
@@ -52,11 +66,39 @@ class EditPlayerActivity : AppCompatActivity() {
         }
     }
 
+    private fun compressAndConvertToBase64(imagePath: String): String {
+        // Decode the image file to a Bitmap
+        val bitmap = BitmapFactory.decodeFile(imagePath)
+
+        // Compress the Bitmap
+        val outputStream = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 50, outputStream) // Adjust the quality as needed
+        val byteArray = outputStream.toByteArray()
+
+        // Convert the compressed image to Base64
+        return Base64.encodeToString(byteArray, Base64.DEFAULT)
+    }
+
+
+    private fun decodeBase64ToBitmap(base64Str: String): Bitmap? {
+        return try {
+                val decodedBytes = Base64.decode(base64Str, Base64.DEFAULT)
+                BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.size)
+            } catch (e: IllegalArgumentException) {
+                null
+            }
+    }
+
+
     @SuppressLint("SimpleDateFormat")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ui = ActivityEditPlayerBinding.inflate(layoutInflater)
         setContentView(ui.root)
+
+        ui.btnCamera.setOnClickListener {
+            requestToTakeAPicture()
+        }
 
         val teamArray = resources.getStringArray(R.array.team_array)
         // Create an ArrayAdapter using the string array and a default spinner layout
@@ -82,6 +124,17 @@ class EditPlayerActivity : AppCompatActivity() {
             if (team == HOME) {
                 teamSpinner.setSelection(teamAdapter.getPosition(HOME))
 
+                // Check if the image is empty
+                if (items[matchID].home.players[playerIndex].image.isNotEmpty()) {
+                    // Decode the image from Base64 and set it to the ImageView
+                    val bitmap = decodeBase64ToBitmap(items[matchID].home.players[playerIndex].image)
+                    // Check bitmap null
+                    if (bitmap != null) {
+                        ui.imgPlayer.setImageBitmap(bitmap)
+                    }
+                }
+
+                // Set the player name and position number from the player object
                 ui.txtPlayerName.setText(items[matchID].home.players[playerIndex].playerName)
                 // Format the position number according to locale settings
                 ui.txtPositionNumber.setText(String.format(Locale.getDefault(), "%d", items[matchID].home.players[playerIndex].positionNumber))
@@ -108,6 +161,16 @@ class EditPlayerActivity : AppCompatActivity() {
         ui.btnSave.setOnClickListener {
             val playerName = ui.txtPlayerName.text.toString()
             val selectedTeam = teamSpinner.selectedItem.toString()
+            Log.e("FIREBASE_TAG", "currentPhotoPath: $currentPhotoPath")
+
+//             Convert the image to Base64 Check if the image is empty
+            if (currentPhotoPath.isEmpty()) {
+                Log.e(FIREBASE_TAG, "Image: No image selected")
+            } else {
+                Log.e(FIREBASE_TAG, "Image: Image selected")
+            }
+            val image = compressAndConvertToBase64(currentPhotoPath)
+            Log.e("FIREBASE_TAG", "Image: $image")
 
             // Check if the position number already exists in the team except for the current player
             val positionNumberExists = if (selectedTeam == HOME) {
@@ -147,6 +210,7 @@ class EditPlayerActivity : AppCompatActivity() {
                         // Update the player object with new values
                         matchObject.home.players[playerIndex].playerName = playerName
                         matchObject.home.players[playerIndex].positionNumber = positionNumber
+                        matchObject.home.players[playerIndex].image = image
 
                         matchesCollection.document(matchObject.id!!)
                             .update("home.players", matchObject.home.players)
@@ -158,6 +222,7 @@ class EditPlayerActivity : AppCompatActivity() {
                         // Update the player object with new values
                         matchObject.away.players[playerIndex].playerName = playerName
                         matchObject.away.players[playerIndex].positionNumber = positionNumber
+                        matchObject.away.players[playerIndex].image = image
 
                         matchesCollection.document(matchObject.id!!)
                             .update("away.players", matchObject.away.players)
@@ -171,6 +236,7 @@ class EditPlayerActivity : AppCompatActivity() {
                     val player = Player()
                     player.playerName = playerName
                     player.positionNumber = positionNumber
+                    player.image = image
 
                     // Add player to team based on spinner selection
                     if (selectedTeam == HOME) {
@@ -193,10 +259,6 @@ class EditPlayerActivity : AppCompatActivity() {
 
             }
         }
-
-        ui.btnCamera.setOnClickListener {
-            requestToTakeAPicture()
-        }
     }
 
 
@@ -209,21 +271,31 @@ class EditPlayerActivity : AppCompatActivity() {
 
     //step 6, part 1
     private fun takeAPicture() {
+            val options = arrayOf("Take Photo", "Choose from Gallery")
+            val builder = AlertDialog.Builder(this)
+            builder.setTitle("Select Option")
+            builder.setItems(options) { dialog, which ->
+                when (which) {
+                        0 -> launchCamera()
+                        1 -> selectImageFromGallery()
+                    }
+                }
+            builder.show()
+        }
 
-        //try {
-        val photoFile: File = createImageFile()
-        val photoURI: Uri = FileProvider.getUriForFile(
+    private fun launchCamera() {
+            val photoFile: File = createImageFile()
+            val photoURI: Uri = FileProvider.getUriForFile(
             this,
             "com.example.week05camera",
             photoFile
-        )
-        Log.e(FIREBASE_TAG, "Photo URI: $photoURI")
-        getCameraResult.launch(photoURI)
-        //} catch (e: Exception) {}
-    }
+            )
+            getCameraResult.launch(photoURI)
+        }
 
-    //step 6, part 3
-    private lateinit var currentPhotoPath: String
+    private fun selectImageFromGallery() {
+            getImageResult.launch("image/*")
+        }
 
     @Throws(IOException::class)
     private fun createImageFile(): File {
