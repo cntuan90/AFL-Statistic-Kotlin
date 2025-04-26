@@ -61,9 +61,8 @@ class EditTeamActivity : AppCompatActivity() {
 
         override fun onBindViewHolder(holder: EditTeamActivity.HomeTeamHolder, position: Int) {
             val player = players[position]   //get the data at the requested position
-            holder.ui.txtPlayerName.text = player.playerName
-            // Format the position number according to locale settings
-            holder.ui.txtPositionNumber.text = String.format(Locale.getDefault(), "%d", player.positionNumber)
+            val playerNumber = String.format(Locale.getDefault(), "%d", player.positionNumber)
+            holder.ui.txtPlayerName.text = "${player.playerName} (${playerNumber})"
 
             val button: Button = holder.ui.btnDeletePlayer
             val drawable = ContextCompat.getDrawable(holder.ui.root.context, R.drawable.delete_icon)
@@ -128,9 +127,10 @@ class EditTeamActivity : AppCompatActivity() {
 
         override fun onBindViewHolder(holder: EditTeamActivity.AwayTeamHolder, position: Int) {
             val player = players[position]   //get the data at the requested position
-            holder.ui.txtPlayerName.text = player.playerName
+            val playerNumber = String.format(Locale.getDefault(), "%d", player.positionNumber)
+            holder.ui.txtPlayerName.text = "${player.playerName} (${playerNumber})"
             // Format the position number according to locale settings
-            holder.ui.txtPositionNumber.text = String.format(Locale.getDefault(), "%d", player.positionNumber)
+//            holder.ui.txtPositionNumber.text = String.format(Locale.getDefault(), "%d", player.positionNumber)
 
             val button: Button = holder.ui.btnDeletePlayer
             val drawable = ContextCompat.getDrawable(holder.ui.root.context, R.drawable.delete_icon)
