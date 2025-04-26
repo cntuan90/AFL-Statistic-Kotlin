@@ -21,6 +21,8 @@ import com.google.firebase.firestore.toObject
 import com.google.firebase.ktx.Firebase
 
 val endedMatches = mutableListOf<Match>()
+val matchOnTable = mutableListOf<Match>()
+var match = Match()
 
 data class MatchItem(val id: String, val name: String) {
     override fun toString(): String {
@@ -72,12 +74,6 @@ class HistoryActivity : AppCompatActivity() {
                     matchItems.add(MatchItem(match.id!!, "${match.home.name} vs ${match.away.name}"))
                 }
 
-                // Set list of items for history match spinner based on endedMatches items
-                val matchNames = endedMatches.map { "${it.home.name} vs ${it.away.name}" }
-
-                // Log error length of matchNames
-                Log.e("FIREBASE", "Match Names Length: ${endedMatches.size}")
-
                 val matchAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, matchItems)
                 matchAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
                 ui.historyMatchSpinner.adapter = matchAdapter
@@ -87,24 +83,174 @@ class HistoryActivity : AppCompatActivity() {
                         val selectedMatch = parent.getItemAtPosition(position) as MatchItem
 
                         Log.d("TAG", "Selected Match ID: ${selectedMatch.id}")
+
+                        // Find the match in the endedMatches list using the selected match ID and assign it to matchOnTable
+                        val match = endedMatches.find { it.id == selectedMatch.id }
+                        if (match != null) {
+                            matchOnTable.clear()
+                            matchOnTable.add(match)
+                            Log.d("TAG", "Match found: ${match.home.name} vs ${match.away.name}")
+                        } else {
+                            Log.d("TAG", "Match not found")
+                        }
                     }
 
                     override fun onNothingSelected(parent: AdapterView<*>) {
                         // Do nothing
                     }
                 }
+
+//                // Take position number as anchor (unique number) to get the player actions, calculate the score and show on UI
+//                if (matchOnTable.isNotEmpty()) {
+//                    match = matchOnTable[0]
+//                } else {
+//                    match = endedMatches[0]
+//                }
+//
+//                val homePlayerActions = match.home.actions
+//                val awayPlayerActions = match.away.actions
+//
+//                // Set to keep track of processed position numbers
+//                val processedPositions = mutableSetOf<Int>()
+//
+//                // Loop through the home and away player actions to get the position number
+//                Log.e("FIREBASE", "Home Player Actions: ${homePlayerActions.size}")
+//                Log.e("FIREBASE", "Away Player Actions: ${awayPlayerActions.size}")
+//                for (i in homePlayerActions) {
+//                    if (!processedPositions.contains(i.positionNumber)) {
+//                        Log.e("FIREBASE", "Home Player Actions: ${i.playerName} (${i.positionNumber})")
+//                        addTableRowActionsSummary(i, homePlayerActions)
+//                        processedPositions.add(i.positionNumber)
+//                    }
+//                }
+//                for (i in awayPlayerActions) {
+//                    if (!processedPositions.contains(i.positionNumber)) {
+//                        Log.e("FIREBASE", "Away Player Actions: ${i.playerName} (${i.positionNumber})")
+//                        addTableRowActionsSummary(i, awayPlayerActions)
+//                        processedPositions.add(i.positionNumber)
+//                    }
+//                }
             }
             .addOnFailureListener { exception ->
                 // Handle the error
                 Log.e("FIREBASE", "Error getting documents: ", exception)
             }
+
     }
+
+//    private fun addTableRowActionsSummary(action: Action, listOfActions: MutableList<Action>) {
+//        /*
+//        * Add table layout to the summary activity
+//        * */
+//        val tableLayoutSummary = findViewById<TableLayout>(R.id.tableSummary)
+//        Log.e("FIREBASE", "TableLayout with id 'tableSummary' found")
+//        if (tableLayoutSummary == null) {
+//                Log.e("ERROR", "TableLayout with id 'tableSummary' not found")
+//                return
+//            }
+//        Log.e("FIREBASE", "TableLayout 2 with id 'tableSummary' found")
+//        val tableRowSummary = TableRow(this)
+//
+//        val pNumber = action.positionNumber
+//
+////        // Count number of kick based on the player position number
+//        val kickScores = listOfActions.count { it.positionNumber == pNumber && it.action == "kick" }
+//        val handScores = listOfActions.count { it.positionNumber == pNumber && it.action == "hand" }
+//        val markScores = listOfActions.count { it.positionNumber == pNumber && it.action == "mark" }
+//        val tackleScores = listOfActions.count { it.positionNumber == pNumber && it.action == "tackle" }
+//        val goalScores = listOfActions.count { it.positionNumber == pNumber && it.action == "goal" }
+//        val behindScores = listOfActions.count { it.positionNumber == pNumber && it.action == "behind" }
+//        val playerName = action.playerName
+//        val teamName = action.actionTeam
+//
+//        Log.e("FIREBASE", "Player Name: $playerName")
+//        Log.e("FIREBASE", "Team Name: $teamName")
+//        Log.e("FIREBASE", "Kick Scores: $kickScores")
+//        Log.e("FIREBASE", "Hand Scores: $handScores")
+//        Log.e("FIREBASE", "Mark Scores: $markScores")
+//        Log.e("FIREBASE", "Tackle Scores: $tackleScores")
+//        Log.e("FIREBASE", "Goal Scores: $goalScores")
+//        Log.e("FIREBASE", "Behind Scores: $behindScores")
+//
+//        val pNumberText = TextView(this).apply {
+//            text = pNumber.toString()
+//            layoutParams = TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f)
+//            textSize = 20f
+//            setPadding(8, 8, 8, 8)
+//        }
+//
+//        val playerNameText = TextView(this).apply {
+//            text = playerName
+//            layoutParams = TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f)
+//            textSize = 20f
+//            setPadding(8, 8, 8, 8)
+//        }
+//
+//        val teamNameText = TextView(this).apply {
+//            text = teamName
+//            layoutParams = TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f)
+//            textSize = 20f
+//            setPadding(8, 8, 8, 8)
+//        }
+//
+//        val kickText = TextView(this).apply {
+//            text = kickScores.toString()
+//            layoutParams = TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f)
+//            textSize = 20f
+//            setPadding(8, 8, 8, 8)
+//        }
+//
+//        val handText = TextView(this).apply {
+//            text = handScores.toString()
+//            layoutParams = TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f)
+//            textSize = 20f
+//            setPadding(8, 8, 8, 8)
+//        }
+//
+//        val markText = TextView(this).apply {
+//            text = markScores.toString()
+//            layoutParams = TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f)
+//            textSize = 20f
+//            setPadding(8, 8, 8, 8)
+//        }
+//
+//        val tackleText = TextView(this).apply {
+//            text = tackleScores.toString()
+//            layoutParams = TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f)
+//            textSize = 20f
+//            setPadding(8, 8, 8, 8)
+//        }
+//
+//        val goalAndBehindText = TextView(this).apply {
+//            text = "${goalScores} . ${behindScores}"
+//            layoutParams = TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f)
+//            textSize = 20f
+//            setPadding(8, 8, 8, 8)
+//        }
+//
+//        tableRowSummary.addView(pNumberText)
+//        tableRowSummary.addView(playerNameText)
+//        tableRowSummary.addView(teamNameText)
+//        tableRowSummary.addView(kickText)
+//        tableRowSummary.addView(handText)
+//        tableRowSummary.addView(markText)
+//        tableRowSummary.addView(tackleText)
+//        tableRowSummary.addView(goalAndBehindText)
+//
+//        Log.e("FIREBASE", "Kick: $kickScores, Hand: $handScores, Mark: $markScores, Tackle: $tackleScores, Goal: $goalScores, Behind: $behindScores")
+//        tableLayoutSummary.addView(tableRowSummary)
+//    }
 
     private fun addTableRow(match: Match) {
         /*
         * Add table layout to the history activity
         * */
         val tableLayoutHistory = findViewById<TableLayout>(R.id.tableHistory)
+        if (tableLayoutHistory == null) {
+            Log.e("ERROR", "TableLayout with id 'tableSummary' not found")
+            return
+        }
+
         val tableRowHistory = TableRow(this)
 
         // Get score from calculateMatchScore function to show on scoreText by formatting (homeScore, awayScore)
@@ -174,13 +320,6 @@ class HistoryActivity : AppCompatActivity() {
         }
 
         tableLayoutHistory.addView(tableRowHistory)
-
-        /*
-        * Add table layout to the summary activity
-        * */
-        val tableLayoutSummary = findViewById<TableLayout>(R.id.tableSummary)
-        val tableRowSummary = TableRow(this)
-
     }
 
     // Function to calculate match score

@@ -271,7 +271,7 @@ class EditPlayerActivity : AppCompatActivity() {
             val options = arrayOf("Take Photo", "Choose from Gallery")
             val builder = AlertDialog.Builder(this)
             builder.setTitle("Select Option")
-            builder.setItems(options) { dialog, which ->
+            builder.setItems(options) { _, which ->
                 when (which) {
                         0 -> launchCamera()
                         1 -> selectImageFromGallery()
