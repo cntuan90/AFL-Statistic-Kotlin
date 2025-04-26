@@ -41,6 +41,31 @@ class HistoryActivity : AppCompatActivity() {
                 // Handle the error
                 Log.e("FIREBASE", "Error getting documents: ", exception)
             }
+
+        //share out
+        ui.btnShare.setOnClickListener {
+            val sendIntent = Intent().apply {
+                action = Intent.ACTION_SEND
+
+                // Loop through the matches and convert them to CSV using convertActionsToCSV
+                val csvBuilder = StringBuilder()
+                csvBuilder.append("Action,Action Team,Time,Player Name,Position Number,Action Quarter\n")
+                items.forEach { match ->
+                    match.home.actions.forEach { action ->
+                        csvBuilder.append("${action.action},${action.actionTeam},${action.time},${action.playerName},${action.positionNumber},${action.actionQuarter}\n")
+                    }
+                    match.away.actions.forEach { action ->
+                        csvBuilder.append("${action.action},${action.actionTeam},${action.time},${action.playerName},${action.positionNumber},${action.actionQuarter}\n")
+                    }
+                }
+                val csvData = csvBuilder.toString()
+                Log.d(FIREBASE_TAG, "CSV Data: $csvData")
+
+                putExtra(Intent.EXTRA_TEXT, csvData)
+                type = "text/plain"
+            }
+            startActivity(Intent.createChooser(sendIntent, "Share via..."))
+        }
     }
 
     private fun addTableRow(match: Match) {
@@ -115,8 +140,6 @@ class HistoryActivity : AppCompatActivity() {
 
         tableLayout.addView(tableRow)
     }
-
-
 
     // Function to calculate match score
     private fun calculateMatchScore(matchObject: Match, filter: String = ""): Array<String> {

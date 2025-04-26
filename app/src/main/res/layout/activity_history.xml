@@ -5,6 +5,15 @@
     android:layout_height="match_parent"
     tools:context=".HistoryActivity">
 
+    <ImageButton
+        android:id="@+id/btnShare"
+        android:layout_width="70dp"
+        android:layout_height="70dp"
+        app:backgroundTint="#F5F5F5"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/share" />
+
     <TextView
         android:id="@+id/textView"
         android:layout_width="wrap_content"
@@ -22,40 +31,41 @@
         android:layout_marginTop="10dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/textView">
+        app:layout_constraintTop_toBottomOf="@+id/btnShare">
 
         <TableRow>
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:padding="8dp"
-                android:textSize="22sp"
-                android:text="Matches" />
 
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:padding="8dp"
-                android:textSize="22sp"
-                android:text="Date" />
+                android:text="Matches"
+                android:textSize="22sp" />
 
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:padding="8dp"
-                android:textSize="22sp"
-                android:text="Score" />
+                android:text="Date"
+                android:textSize="22sp" />
 
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:padding="8dp"
-                android:textSize="22sp"
-                android:text="Status" />
+                android:text="Score"
+                android:textSize="22sp" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:padding="8dp"
+                android:text="Status"
+                android:textSize="22sp" />
         </TableRow>
 
     </TableLayout>

@@ -91,6 +91,31 @@ class MainActivity : AppCompatActivity()
             val i = Intent(this, HistoryActivity::class.java)
             startActivity(i)
         }
+
+        //share out
+        ui.btnShare.setOnClickListener {
+            val sendIntent = Intent().apply {
+                action = Intent.ACTION_SEND
+
+                // Loop through the matches and convert them to CSV using convertActionsToCSV
+                val csvBuilder = StringBuilder()
+                csvBuilder.append("Action,Action Team,Time,Player Name,Position Number,Action Quarter\n")
+                items.forEach { match ->
+                    match.home.actions.forEach { action ->
+                        csvBuilder.append("${action.action},${action.actionTeam},${action.time},${action.playerName},${action.positionNumber},${action.actionQuarter}\n")
+                    }
+                    match.away.actions.forEach { action ->
+                        csvBuilder.append("${action.action},${action.actionTeam},${action.time},${action.playerName},${action.positionNumber},${action.actionQuarter}\n")
+                    }
+                }
+                val csvData = csvBuilder.toString()
+                Log.d(FIREBASE_TAG, "CSV Data: $csvData")
+
+                putExtra(Intent.EXTRA_TEXT, csvData)
+                type = "text/plain"
+            }
+            startActivity(Intent.createChooser(sendIntent, "Share via..."))
+        }
     }
 
     inner class MatchHolder(var ui: MyListItemBinding) : RecyclerView.ViewHolder(ui.root) {}
