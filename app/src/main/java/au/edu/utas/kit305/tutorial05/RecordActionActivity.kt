@@ -30,9 +30,6 @@ class RecordActionActivity : AppCompatActivity() {
     private var startTime = 0L
     private var lastAction: Action? = null
     private var matchStarted = false
-//    private var homeScore: String? = null
-//    private var awayScore: String? = null
-//    private var winner: String? = null
     private lateinit var runnable: Runnable
     private lateinit var matchObject: Match
 
@@ -190,11 +187,15 @@ class RecordActionActivity : AppCompatActivity() {
 
     @SuppressLint("SetTextI18n")
     private fun calculateScore() {
+        // Filter the matchObject actions base on the quarter
+        val homeActions = matchObject.home.actions.filter { it.actionQuarter == currentQuarter }
+        val awayActions = matchObject.away.actions.filter { it.actionQuarter == currentQuarter }
+
         // Calculate the score based on the actions recorded
-        val homeGoals = matchObject.home.actions.count { it.action == "goal" }
-        val homeBehinds = matchObject.home.actions.count { it.action == "behind" }
-        val awayGoals = matchObject.away.actions.count { it.action == "goal" }
-        val awayBehinds = matchObject.away.actions.count { it.action == "behind" }
+        val homeGoals = homeActions.count { it.action == "goal" }
+        val homeBehinds = homeActions.count { it.action == "behind" }
+        val awayGoals = awayActions.count { it.action == "goal" }
+        val awayBehinds = awayActions.count { it.action == "behind" }
 
         // Render the total score based on format "goal . behind . (total)"
         ui.txtHomeTeamScore.text = "${homeGoals} . ${homeBehinds} (${homeGoals * 6 + homeBehinds})"
@@ -204,23 +205,83 @@ class RecordActionActivity : AppCompatActivity() {
         if (homeGoals * 6 + homeBehinds > awayGoals * 6 + awayBehinds) {
             ui.txtHomeTeamScore.setTextColor(ContextCompat.getColor(this, R.color.green))
             ui.txtAwayTeamScore.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
-
-            matchObject.winner = matchObject.home.name
         } else if (homeGoals * 6 + homeBehinds < awayGoals * 6 + awayBehinds) {
             ui.txtHomeTeamScore.setTextColor(ContextCompat.getColor(this, R.color.custom_red))
             ui.txtAwayTeamScore.setTextColor(ContextCompat.getColor(this, R.color.green))
-
-            matchObject.winner = matchObject.away.name
         } else {
             ui.txtHomeTeamScore.setTextColor(ContextCompat.getColor(this, R.color.black))
             ui.txtAwayTeamScore.setTextColor(ContextCompat.getColor(this, R.color.black))
-
-            matchObject.winner = "Draw"
         }
 
-        // Update the match object with the scores
-        matchObject.homeScore = "${homeGoals} . ${homeBehinds} (${homeGoals * 6 + homeBehinds})"
-        matchObject.awayScore = "${awayGoals} . ${awayBehinds} (${awayGoals * 6 + awayBehinds})"
+        // Update accumulated score and winner
+        val calculatedData = calculateMatchScore(matchObject)
+        matchObject.homeScore = calculatedData[0]
+        matchObject.awayScore = calculatedData[1]
+        matchObject.winner = calculatedData[2]
+    }
+
+
+    // Function to calculate match score
+    private fun calculateMatchScore(matchObject: Match, filter: String = ""): Array<String> {
+        // Check if is whole team selected or not
+        var homePlayerActions = matchObject.home.actions
+        var awayPlayerActions = matchObject.away.actions
+
+        if (filter.isNotEmpty()) {
+            // Filter actions based on the selected quarter
+            homePlayerActions = handleFilter(homePlayerActions, filter)
+            awayPlayerActions = handleFilter(awayPlayerActions, filter)
+
+        }
+
+        // Calculate the scores for each quarter and render on UI
+        val homeScoreQ1Goals = homePlayerActions.count { it.action == "goal" && it.actionQuarter == 1 }
+        val homeScoreQ1Behinds = homePlayerActions.count { it.action == "behind" && it.actionQuarter == 1 }
+        val awayScoreQ1Goals = awayPlayerActions.count { it.action == "goal" && it.actionQuarter == 1 }
+        val awayScoreQ1Behinds = awayPlayerActions.count { it.action == "behind" && it.actionQuarter == 1 }
+
+        val homeScoreQ2Goals = homePlayerActions.count { it.action == "goal" && it.actionQuarter == 2 } + homeScoreQ1Goals
+        val homeScoreQ2Behinds = homePlayerActions.count { it.action == "behind" && it.actionQuarter == 2 } + homeScoreQ1Behinds
+        val awayScoreQ2Goals = awayPlayerActions.count { it.action == "goal" && it.actionQuarter == 2 } + awayScoreQ1Goals
+        val awayScoreQ2Behinds = awayPlayerActions.count { it.action == "behind" && it.actionQuarter == 2 } + awayScoreQ1Behinds
+
+        val homeScoreQ3Goals = homePlayerActions.count { it.action == "goal" && it.actionQuarter == 3 } + homeScoreQ2Goals
+        val homeScoreQ3Behinds = homePlayerActions.count { it.action == "behind" && it.actionQuarter == 3 } + homeScoreQ2Behinds
+        val awayScoreQ3Goals = awayPlayerActions.count { it.action == "goal" && it.actionQuarter == 3 } + awayScoreQ2Goals
+        val awayScoreQ3Behinds = awayPlayerActions.count { it.action == "behind" && it.actionQuarter == 3 } + awayScoreQ2Behinds
+
+        val homeScoreFinalGoals = homePlayerActions.count { it.action == "goal" && it.actionQuarter == 4} + homeScoreQ3Goals
+        val homeScoreFinalBehinds = homePlayerActions.count { it.action == "behind" && it.actionQuarter == 4} + homeScoreQ3Behinds
+        val homeScoreFinalTotal = homeScoreFinalGoals * 6 + homeScoreFinalBehinds
+        val awayScoreFinalGoals = awayPlayerActions.count { it.action == "goal" && it.actionQuarter == 4} + awayScoreQ3Goals
+        val awayScoreFinalBehinds = awayPlayerActions.count { it.action == "behind" && it.actionQuarter == 4} + awayScoreQ3Behinds
+        val awayScoreFinalTotal = awayScoreFinalGoals * 6 + awayScoreFinalBehinds
+
+        // Find the winner of the match
+        val winner = if (homeScoreFinalTotal > awayScoreFinalTotal) {
+            HOME
+        } else if (homeScoreFinalTotal < awayScoreFinalTotal) {
+            AWAY
+        } else {
+            "Draw"
+        }
+
+        // return the final scores
+        return arrayOf(
+            String.format("%d . %d (%d)", homeScoreFinalGoals, homeScoreFinalBehinds, homeScoreFinalTotal),
+            String.format("%d . %d (%d)", awayScoreFinalGoals, awayScoreFinalBehinds, awayScoreFinalTotal),
+            winner
+        )
+    }
+
+    private fun handleFilter (actions: MutableList<Action>, filter: String): MutableList<Action> {
+        return when (filter) {
+            Q1 -> actions.filter { it.actionQuarter == 1 }.toMutableList()
+            Q2 -> actions.filter { it.actionQuarter == 2 }.toMutableList()
+            Q3 -> actions.filter { it.actionQuarter == 3 }.toMutableList()
+            FINAL -> actions.filter { it.actionQuarter == 4 }.toMutableList()
+            else -> actions
+        }
     }
 
     // Record the action for the selected player
@@ -308,7 +369,6 @@ class RecordActionActivity : AppCompatActivity() {
         handler.postDelayed({
             endQuarter()
         }, 20000) // 20 seconds for demonstration purposes
-
     }
 
     // End the current quarter
@@ -328,6 +388,13 @@ class RecordActionActivity : AppCompatActivity() {
         selectedTeam = null
         selectedPositionHomeTeam = RecyclerView.NO_POSITION
 
+        // Reset the score and color
+        ui.txtHomeTeamScore.text = "0 . 0 (0)"
+        ui.txtAwayTeamScore.text = "0 . 0 (0)"
+        ui.txtHomeTeamScore.setTextColor(ContextCompat.getColor(this, R.color.black))
+        ui.txtAwayTeamScore.setTextColor(ContextCompat.getColor(this, R.color.black))
+
+        // Update the UI
         ui.btnStartEndQuarter.text = "START QUARTER"
         if (currentQuarter > 3) {
             ui.textQuarter.text = "Final"
@@ -368,7 +435,8 @@ class RecordActionActivity : AppCompatActivity() {
                 "matchStarted", matchStarted,
                 "lastAction", lastAction,
                 "homeScore", matchObject.homeScore,
-//                "selectedTeam", selectedTeam
+                "awayScore", matchObject.awayScore,
+                "winner", matchObject.winner
             ).addOnSuccessListener {
                 Log.d("RecordActionActivity", "Match data updated successfully")
             }.addOnFailureListener() { e ->
