@@ -60,7 +60,6 @@ class MainActivity : AppCompatActivity()
 
         ui.lblMatchCount.text = "Loading..."
         matchCollection
-            .whereNotEqualTo("status", "Ended")
             .get()
             .addOnSuccessListener { result ->
                 items.clear() //this line clears the list, and prevents a bug where items would be duplicated upon rotation of screen
@@ -177,21 +176,19 @@ class MainActivity : AppCompatActivity()
 
     ui.lblMatchCount.text = "Loading..."
          // Get list of matches from Firestore with status not ended
-    matchCollection
-        .whereNotEqualTo("status", "Ended")
-        .get()
+    matchCollection.get()
     .addOnSuccessListener { result ->
-        items.clear() // Clear the list to avoid duplication
-        for (document in result) {
-        val match = document.toObject<Match>()
-        match.id = document.id
-        items.add(match)
-        }
-        (ui.myList.adapter as MatchAdapter).notifyDataSetChanged()
-        ui.lblMatchCount.text = "${items.size} Matches"
+            items.clear() // Clear the list to avoid duplication
+            for (document in result) {
+                val match = document.toObject<Match>()
+                match.id = document.id
+                items.add(match)
+            }
+                (ui.myList.adapter as MatchAdapter).notifyDataSetChanged()
+                ui.lblMatchCount.text = "${items.size} Matches"
         }
     .addOnFailureListener { exception ->
-        Log.e(FIREBASE_TAG, "Error fetching matches", exception)
+            Log.e(FIREBASE_TAG, "Error fetching matches", exception)
         }
     }
 }

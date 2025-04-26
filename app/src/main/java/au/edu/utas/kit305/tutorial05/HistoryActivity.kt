@@ -1,6 +1,7 @@
 package au.edu.utas.kit305.tutorial05
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.os.Bundle
 import android.text.SpannableString
 import android.util.Log
@@ -31,6 +32,8 @@ class HistoryActivity : AppCompatActivity() {
             .addOnSuccessListener { documents ->
                 for (document in documents) {
                     val match = document.toObject<Match>()
+                    match.id = document.id // Set the match ID
+                    Log.e("FIREBASE", "${document.id} => ${match}")
                     addTableRow(match)
                 }
             }
@@ -90,6 +93,25 @@ class HistoryActivity : AppCompatActivity() {
         tableRow.addView(dateText)
         tableRow.addView(scoreText)
         tableRow.addView(statusText)
+
+
+        // Set onClickListener for the TableRow a get the match ID
+        tableRow.setOnClickListener {
+            val matchID = match.id
+
+            // Find index of the match in the list
+            val matchIndex = items.indexOfFirst { it.id == matchID }
+            if (matchIndex == -1) {
+                Log.e("FIREBASE", "Match not found in the list")
+                return@setOnClickListener
+            }
+
+            Log.e("FIREBASE", "Match ID: $matchID")
+            // Start the StatsComparisonActivity and pass the match ID
+            val i = Intent(this, StatsComparisonActivity::class.java)
+            i.putExtra(MATCH_INDEX, matchIndex)
+            startActivity(i)
+        }
 
         tableLayout.addView(tableRow)
     }
