@@ -2,17 +2,21 @@ package au.edu.utas.kit305.tutorial05
 
 import android.annotation.SuppressLint
 import android.os.Bundle
+import android.text.SpannableString
 import android.util.Log
-import android.widget.Toast
+import android.widget.TableLayout
+import android.widget.TableRow
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import au.edu.utas.kit305.tutorial05.MainActivity.MatchAdapter
 import au.edu.utas.kit305.tutorial05.databinding.ActivityHistoryBinding
-import com.google.firebase.Firebase
-import com.google.firebase.firestore.firestore
-import java.text.SimpleDateFormat
-import java.util.Date
+import com.google.firebase.firestore.ktx.firestore
+import com.google.firebase.firestore.toObject
+import com.google.firebase.ktx.Firebase
 
 class HistoryActivity : AppCompatActivity() {
-    private lateinit var ui : ActivityHistoryBinding
+    private lateinit var ui: ActivityHistoryBinding
+
     @SuppressLint("SimpleDateFormat")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -21,9 +25,76 @@ class HistoryActivity : AppCompatActivity() {
 
         val db = Firebase.firestore
         val matchesCollection = db.collection("matches")
-        val matchObject = Match()
 
+        // Get the match data from Firestore which is ended
+        matchesCollection.whereEqualTo("status", "Ended").get()
+            .addOnSuccessListener { documents ->
+                for (document in documents) {
+                    val match = document.toObject<Match>()
+                    addTableRow(match)
+                }
+            }
+            .addOnFailureListener { exception ->
+                // Handle the error
+                Log.e("FIREBASE", "Error getting documents: ", exception)
+            }
     }
+
+    private fun addTableRow(match: Match) {
+        val tableLayout = findViewById<TableLayout>(R.id.tableHistory)
+        val tableRow = TableRow(this)
+
+        // Get score from calculateMatchScore function to show on scoreText by formatting (homeScore, awayScore)
+        val scores = calculateMatchScore(match)
+        val homeScore = scores[0]
+        val awayScore = scores[1]
+        val winner = scores[2]
+
+        val showText = "${homeScore} vs ${awayScore}"
+        val spannableString = SpannableString(showText)
+
+        // Apply bold style to the winner
+        if (winner == HOME) {
+            spannableString.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, homeScore.length, 0)
+        } else if (winner == AWAY) {
+            spannableString.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), homeScore.length + 4, showText.length, 0)
+        }
+
+        val matchText = TextView(this).apply {
+            text = "${match.home.name} vs ${match.away.name}"
+            layoutParams = TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f)
+            textSize = 20f
+            setPadding(8, 8, 8, 8)
+        }
+        val dateText = TextView(this).apply {
+            text = match.date
+            layoutParams = TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f)
+            textSize = 20f
+            setPadding(8, 8, 8, 8)
+        }
+        val scoreText = TextView(this).apply {
+            text = showText
+            layoutParams = TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f)
+            textSize = 20f
+            setPadding(8, 8, 8, 8)
+        }
+        val statusText = TextView(this).apply {
+            text = match.status
+            layoutParams = TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f)
+            textSize = 20f
+            textAlignment = TextView.TEXT_ALIGNMENT_CENTER
+            setPadding(8, 8, 8, 8)
+        }
+
+        tableRow.addView(matchText)
+        tableRow.addView(dateText)
+        tableRow.addView(scoreText)
+        tableRow.addView(statusText)
+
+        tableLayout.addView(tableRow)
+    }
+
+
 
     // Function to calculate match score
     private fun calculateMatchScore(matchObject: Match, filter: String = ""): Array<String> {
