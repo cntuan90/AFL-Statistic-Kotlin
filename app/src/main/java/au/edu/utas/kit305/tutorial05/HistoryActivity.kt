@@ -5,18 +5,28 @@ import android.content.Intent
 import android.os.Bundle
 import android.text.SpannableString
 import android.util.Log
+import android.view.View
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.TableLayout
 import android.widget.TableRow
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
-import au.edu.utas.kit305.tutorial05.MainActivity.MatchAdapter
 import au.edu.utas.kit305.tutorial05.databinding.ActivityHistoryBinding
 import com.google.android.material.tabs.TabLayoutMediator
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.firestore.toObject
 import com.google.firebase.ktx.Firebase
+
+val endedMatches = mutableListOf<Match>()
+
+data class MatchItem(val id: String, val name: String) {
+    override fun toString(): String {
+            return name
+        }
+}
 
 class HistoryActivity : AppCompatActivity() {
     private lateinit var ui: ActivityHistoryBinding
@@ -26,7 +36,6 @@ class HistoryActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         ui = ActivityHistoryBinding.inflate(layoutInflater)
         setContentView(ui.root)
-
 
         val fragments = listOf(
             HistoryFragment(),
@@ -39,13 +48,12 @@ class HistoryActivity : AppCompatActivity() {
 
         TabLayoutMediator(ui.tabLayout, ui.viewPager) { tab, position ->
             tab.text = when (position) {
-            0 -> "Tab 1"
-            1 -> "Tab 2"
-            2 -> "Tab 3"
-            else -> null
+                0 -> "Past Matches"
+                1 -> "Actions Summary"
+                2 -> "Actions Timeline"
+                else -> null
             }
-            }.attach()
-
+        }.attach()
 
         val db = Firebase.firestore
         val matchesCollection = db.collection("matches")
@@ -53,47 +61,51 @@ class HistoryActivity : AppCompatActivity() {
         // Get the match data from Firestore which is ended
         matchesCollection.whereEqualTo("status", "Ended").get()
             .addOnSuccessListener { documents ->
+                val matchItems = mutableListOf<MatchItem>()
                 for (document in documents) {
                     val match = document.toObject<Match>()
                     match.id = document.id // Set the match ID
                     Log.e("FIREBASE", "${document.id} => ${match}")
                     addTableRow(match)
+
+                    endedMatches.add(match)
+                    matchItems.add(MatchItem(match.id!!, "${match.home.name} vs ${match.away.name}"))
+                }
+
+                // Set list of items for history match spinner based on endedMatches items
+                val matchNames = endedMatches.map { "${it.home.name} vs ${it.away.name}" }
+
+                // Log error length of matchNames
+                Log.e("FIREBASE", "Match Names Length: ${endedMatches.size}")
+
+                val matchAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, matchItems)
+                matchAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+                ui.historyMatchSpinner.adapter = matchAdapter
+                ui.historyMatchSpinner.setSelection(0)
+                ui.historyMatchSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                    override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
+                        val selectedMatch = parent.getItemAtPosition(position) as MatchItem
+
+                        Log.d("TAG", "Selected Match ID: ${selectedMatch.id}")
+                    }
+
+                    override fun onNothingSelected(parent: AdapterView<*>) {
+                        // Do nothing
+                    }
                 }
             }
             .addOnFailureListener { exception ->
                 // Handle the error
                 Log.e("FIREBASE", "Error getting documents: ", exception)
             }
-
-        //share out
-        ui.btnShare.setOnClickListener {
-            val sendIntent = Intent().apply {
-                action = Intent.ACTION_SEND
-
-                // Loop through the matches and convert them to CSV using convertActionsToCSV
-                val csvBuilder = StringBuilder()
-                csvBuilder.append("Action,Action Team,Time,Player Name,Position Number,Action Quarter\n")
-                items.forEach { match ->
-                    match.home.actions.forEach { action ->
-                        csvBuilder.append("${action.action},${action.actionTeam},${action.time},${action.playerName},${action.positionNumber},${action.actionQuarter}\n")
-                    }
-                    match.away.actions.forEach { action ->
-                        csvBuilder.append("${action.action},${action.actionTeam},${action.time},${action.playerName},${action.positionNumber},${action.actionQuarter}\n")
-                    }
-                }
-                val csvData = csvBuilder.toString()
-                Log.d(FIREBASE_TAG, "CSV Data: $csvData")
-
-                putExtra(Intent.EXTRA_TEXT, csvData)
-                type = "text/plain"
-            }
-            startActivity(Intent.createChooser(sendIntent, "Share via..."))
-        }
     }
 
     private fun addTableRow(match: Match) {
-        val tableLayout = findViewById<TableLayout>(R.id.tableHistory)
-        val tableRow = TableRow(this)
+        /*
+        * Add table layout to the history activity
+        * */
+        val tableLayoutHistory = findViewById<TableLayout>(R.id.tableHistory)
+        val tableRowHistory = TableRow(this)
 
         // Get score from calculateMatchScore function to show on scoreText by formatting (homeScore, awayScore)
         val scores = calculateMatchScore(match)
@@ -137,14 +149,14 @@ class HistoryActivity : AppCompatActivity() {
             setPadding(8, 8, 8, 8)
         }
 
-        tableRow.addView(matchText)
-        tableRow.addView(dateText)
-        tableRow.addView(scoreText)
-        tableRow.addView(statusText)
+        tableRowHistory.addView(matchText)
+        tableRowHistory.addView(dateText)
+        tableRowHistory.addView(scoreText)
+        tableRowHistory.addView(statusText)
 
 
         // Set onClickListener for the TableRow a get the match ID
-        tableRow.setOnClickListener {
+        tableRowHistory.setOnClickListener {
             val matchID = match.id
 
             // Find index of the match in the list
@@ -161,7 +173,14 @@ class HistoryActivity : AppCompatActivity() {
             startActivity(i)
         }
 
-        tableLayout.addView(tableRow)
+        tableLayoutHistory.addView(tableRowHistory)
+
+        /*
+        * Add table layout to the summary activity
+        * */
+        val tableLayoutSummary = findViewById<TableLayout>(R.id.tableSummary)
+        val tableRowSummary = TableRow(this)
+
     }
 
     // Function to calculate match score
@@ -227,7 +246,6 @@ class HistoryActivity : AppCompatActivity() {
         }
     }
 
-
     private inner class ViewPagerAdapter(
         fa: AppCompatActivity,
     private val fragments: List<Fragment>
@@ -235,5 +253,4 @@ class HistoryActivity : AppCompatActivity() {
         override fun getItemCount(): Int = fragments.size
         override fun createFragment(position: Int): Fragment = fragments[position]
         }
-
 }

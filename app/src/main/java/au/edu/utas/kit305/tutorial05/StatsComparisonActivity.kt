@@ -37,7 +37,6 @@ class StatsComparisonActivity : AppCompatActivity() {
         // Apply the adapter to the spinner
         quarterSpinner.adapter = quarterAdapter
 
-
         // Set an OnItemSelectedListener on the spinner
         quarterSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
