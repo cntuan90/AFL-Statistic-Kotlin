@@ -48,6 +48,10 @@ class HistoryActivity : AppCompatActivity() {
             TimelineFragment(),
         )
 
+        ui.btnBack4.setOnClickListener {
+            finish()
+        }
+
         val adapter = ViewPagerAdapter(this, fragments)
         ui.viewPager.adapter = adapter
 

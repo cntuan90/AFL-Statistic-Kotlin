@@ -29,6 +29,10 @@ class StatsComparisonActivity : AppCompatActivity() {
         ui = ActivityStatsComparisonBinding.inflate(layoutInflater)
         setContentView(ui.root)
 
+        ui.btnBack6.setOnClickListener {
+            finish()
+        }
+
         val quarterArray = resources.getStringArray(R.array.quarter_array)
         // Create an ArrayAdapter using the string array and a default spinner layout
         val quarterAdapter = ArrayAdapter(this, R.layout.spinner_item, quarterArray)

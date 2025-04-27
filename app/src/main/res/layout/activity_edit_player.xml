@@ -6,6 +6,15 @@
     android:layout_height="match_parent"
     tools:context=".EditPlayerActivity">
 
+    <ImageButton
+        android:id="@+id/btnBack2"
+        android:layout_width="50dp"
+        android:layout_height="50dp"
+        android:backgroundTint="@color/bg_color"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/baseline_arrow_back_24" />
+
     <TextView
         android:id="@+id/textView2"
         android:layout_width="170dp"
@@ -104,6 +113,7 @@
         android:layout_marginTop="10dp"
         android:text="@string/save"
         android:textSize="28sp"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.498"
         app:layout_constraintStart_toStartOf="parent"

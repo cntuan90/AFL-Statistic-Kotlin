@@ -44,6 +44,10 @@ class EditTeamActivity : AppCompatActivity() {
             i.putExtra(MATCH_INDEX, matchID)
             startActivity(i)
         }
+
+        ui.btnBack.setOnClickListener() {
+            finish()
+        }
     }
 
     // Create Home Team Holder to hold the home team players

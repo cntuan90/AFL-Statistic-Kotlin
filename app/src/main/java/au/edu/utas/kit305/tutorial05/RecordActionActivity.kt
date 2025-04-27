@@ -48,6 +48,10 @@ class RecordActionActivity : AppCompatActivity() {
             }
         }
 
+        ui.btnBack5.setOnClickListener {
+            finish()
+        }
+
         ui.btnStartEndQuarter.setOnClickListener {
             if (matchStarted) {
                 endQuarter()

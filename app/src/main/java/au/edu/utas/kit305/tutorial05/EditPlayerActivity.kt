@@ -51,6 +51,10 @@ class EditPlayerActivity : AppCompatActivity() {
             requestToTakeAPicture()
         }
 
+        ui.btnBack2.setOnClickListener {
+            finish()
+        }
+
         val teamArray = resources.getStringArray(R.array.team_array)
         // Create an ArrayAdapter using the string array and a default spinner layout
         val teamAdapter = ArrayAdapter(this, R.layout.spinner_item, teamArray)

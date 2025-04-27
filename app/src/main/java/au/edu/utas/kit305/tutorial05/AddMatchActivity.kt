@@ -23,6 +23,10 @@ class AddMatchActivity : AppCompatActivity() {
             val matchesCollection = db.collection("matches")
             val matchObject = Match()
 
+            ui.btnBack3.setOnClickListener {
+                finish()
+            }
+
             ui.btnSave.setOnClickListener {
                 val homeTeam = ui.txtHomeTeam.text.toString()
                 val awayTeam =  ui.txtAwayTeam.text.toString()
