@@ -162,18 +162,23 @@ class HistoryActivity : AppCompatActivity() {
         val awayScore = scores[1]
         val winner = scores[2]
 
-        val showText = "${homeScore} vs ${awayScore}"
-        val spannableString = SpannableString(showText)
+        val showTextScore = "${homeScore} vs ${awayScore}"
+        val showTextTeamName = "${match.home.name} vs ${match.away.name}"
+        val spannableStringScore = SpannableString(showTextScore)
+        val spannableStringTeamName = SpannableString(showTextTeamName)
 
         // Apply bold style to the winner
         if (winner == HOME) {
-            spannableString.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, homeScore.length, 0)
+            spannableStringScore.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, homeScore.length, 0)
+            spannableStringTeamName.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, match.home.name.length, 0)
         } else if (winner == AWAY) {
-            spannableString.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), homeScore.length + 4, showText.length, 0)
+            spannableStringScore.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), homeScore.length + 4, showTextScore.length, 0)
+            spannableStringTeamName.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), match.home.name.length + 4, showTextTeamName.length, 0)
         }
 
         val matchText = TextView(this).apply {
-            text = "${match.home.name} vs ${match.away.name}"
+            // Hightlight the winner with bolden text
+            text = spannableStringTeamName
             layoutParams = TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f)
             textSize = 20f
             setPadding(8, 8, 8, 8)
@@ -185,7 +190,7 @@ class HistoryActivity : AppCompatActivity() {
             setPadding(8, 8, 8, 8)
         }
         val scoreText = TextView(this).apply {
-            text = showText
+            text = spannableStringScore
             layoutParams = TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f)
             textSize = 20f
             setPadding(8, 8, 8, 8)

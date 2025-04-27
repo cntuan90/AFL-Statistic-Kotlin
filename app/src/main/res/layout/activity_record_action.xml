@@ -260,4 +260,13 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintWidth_percent="0.33" />
 
+    <ImageButton
+        android:id="@+id/btnAssist"
+        android:layout_width="50dp"
+        android:layout_height="50dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:backgroundTint="@color/bg_color"
+        app:srcCompat="@drawable/assist" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

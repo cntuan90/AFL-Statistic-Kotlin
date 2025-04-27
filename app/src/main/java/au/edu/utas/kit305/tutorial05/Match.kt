@@ -29,6 +29,7 @@ data class Player(
     var playerName: String = "",
     var positionNumber: Int = 0,
     var image: String = "",
+    var injuryStatus : Boolean = false,
 )
 
 data class Action(

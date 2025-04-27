@@ -58,7 +58,6 @@ class RecordActionActivity : AppCompatActivity() {
             } else {
                 startMatch()
             }
-
         }
 
         ui.btnEndMatch.setOnClickListener {
@@ -88,6 +87,60 @@ class RecordActionActivity : AppCompatActivity() {
         // Set the adapters to the respective RecyclerViews
         ui.myHomePlayerActionPage.adapter = homeTeamAdapter
         ui.myAwayPlayerActionPage.adapter = awayTeamAdapter
+
+        ui.btnAssist.setOnClickListener {
+            // Check if selectedPositionHomeTeam or selectedPositionAwayTeam is not RecyclerView.NO_POSITION
+            if (selectedPositionHomeTeam != RecyclerView.NO_POSITION || selectedPositionAwayTeam != RecyclerView.NO_POSITION) {
+                // Update the Firestore document
+                val db = Firebase.firestore
+                val matchesCollection = db.collection("matches")
+                if (selectedTeam == HOME) {
+                    // Check if the field injuryStatus is exists
+                    if (matchObject.home.players[selectedPositionHomeTeam].injuryStatus) {
+                        ToastUtils.showCustomToast(this,"Injury status already exists for ${matchObject.home.players[selectedPositionHomeTeam].playerName}", true)
+                        return@setOnClickListener
+                    } else {
+                        val newPlayer = Player()
+                        newPlayer.playerName = matchObject.home.players[selectedPositionHomeTeam].playerName
+                        newPlayer.positionNumber = matchObject.home.players[selectedPositionHomeTeam].positionNumber
+                        newPlayer.image = matchObject.home.players[selectedPositionHomeTeam].image
+                        newPlayer.injuryStatus = true
+
+                        // Update the player object with new values
+                        matchObject.home.players[selectedPositionHomeTeam] = newPlayer
+                    }
+
+                    matchesCollection.document(matchObject.id!!)
+                        .update("home.players", matchObject.home.players)
+                        .addOnSuccessListener {
+                            ToastUtils.showCustomToast(this,"Injury status updated successfully for ${matchObject.home.players[selectedPositionHomeTeam].playerName}", false)
+                        }
+                } else if (selectedTeam == AWAY) {
+                    // Check if the field injuryStatus is exists
+                    if (matchObject.away.players[selectedPositionAwayTeam].injuryStatus) {
+                        ToastUtils.showCustomToast(this,"Injury status already exists for ${matchObject.away.players[selectedPositionAwayTeam].playerName}", true)
+                        return@setOnClickListener
+                    } else {
+                        val newPlayer = Player()
+                        newPlayer.playerName = matchObject.away.players[selectedPositionAwayTeam].playerName
+                        newPlayer.positionNumber = matchObject.away.players[selectedPositionAwayTeam].positionNumber
+                        newPlayer.image = matchObject.away.players[selectedPositionAwayTeam].image
+                        newPlayer.injuryStatus = true
+
+                        // Update the player object with new values
+                        matchObject.away.players[selectedPositionAwayTeam] = newPlayer
+                    }
+
+                    matchesCollection.document(matchObject.id!!)
+                        .update("away.players", matchObject.away.players)
+                        .addOnSuccessListener {
+                            ToastUtils.showCustomToast(this,"Injury status updated successfully for ${matchObject.away.players[selectedPositionAwayTeam].playerName}", false)
+                        }
+                }
+            } else {
+                ToastUtils.showCustomToast(this,"Please select a player to record the action", true)
+            }
+        }
 
         // Set view stats button click listener
         ui.btnViewStats.setOnClickListener {
@@ -123,10 +176,10 @@ class RecordActionActivity : AppCompatActivity() {
             }
 
             // Check if the last action was a kick and the player is the same
-            if (lastAction?.action == "kick" && lastAction?.positionNumber == player?.positionNumber && lastAction?.actionTeam == selectedTeam) {
+            if (player != null && lastAction != null && lastAction?.action == "kick" && lastAction?.positionNumber == player.positionNumber && lastAction?.actionTeam == selectedTeam) {
                 recordAction("goal", matchID)
             } else {
-                ToastUtils.showCustomToast(this,"Goal can only be recorded after a Kick with a same player in a same team!" , true)
+                ToastUtils.showCustomToast(this,"Goal can only be recorded after a Kick with a same player in a same team!", true)
             }
 
             // Update the score after recording the goal
@@ -141,7 +194,7 @@ class RecordActionActivity : AppCompatActivity() {
                 null
             }
 
-            if ((lastAction?.action == "kick" || lastAction?.action == "hand") && lastAction?.positionNumber == player?.positionNumber && lastAction?.actionTeam == selectedTeam) {
+            if (player != null && lastAction != null && (lastAction?.action == "kick" || lastAction?.action == "hand") && lastAction?.positionNumber == player?.positionNumber && lastAction?.actionTeam == selectedTeam) {
                 recordAction("behind", matchID)
             } else {
                 ToastUtils.showCustomToast(this,"Behind can only be recorded after a Kick or a Handball with a same player in a same team!", true)
@@ -306,13 +359,17 @@ class RecordActionActivity : AppCompatActivity() {
         val seconds = (elapsedTime / 1000) % 60
         val minutes = (elapsedTime / (1000 * 60)) % 60
         val timeString = String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
-//        val hours = (elapsedTime / (1000 * 60 * 60)) % 24
-//        val timeString = String.format(Locale.getDefault(), "%02d:%02d:%02d", hours, minutes, seconds)
 
         val selectedPlayer = if (selectedTeam == HOME) {
             items[matchID].home.players[selectedPositionHomeTeam]
         } else {
             items[matchID].away.players[selectedPositionAwayTeam]
+        }
+
+        // Check if the player is injured or not
+        if (selectedPlayer.injuryStatus) {
+            ToastUtils.showCustomToast(this,"${selectedPlayer.playerName} is injured, action cannot be recorded", true)
+            return
         }
 
         val action = Action(
