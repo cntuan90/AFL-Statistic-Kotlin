@@ -301,8 +301,9 @@ class RecordActionActivity : AppCompatActivity() {
         val elapsedTime = System.currentTimeMillis() - startTime
         val seconds = (elapsedTime / 1000) % 60
         val minutes = (elapsedTime / (1000 * 60)) % 60
-        val hours = (elapsedTime / (1000 * 60 * 60)) % 24
-        val timeString = String.format(Locale.getDefault(), "%02d:%02d:%02d", hours, minutes, seconds)
+        val timeString = String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
+//        val hours = (elapsedTime / (1000 * 60 * 60)) % 24
+//        val timeString = String.format(Locale.getDefault(), "%02d:%02d:%02d", hours, minutes, seconds)
 
         val selectedPlayer = if (selectedTeam == HOME) {
             items[matchID].home.players[selectedPositionHomeTeam]

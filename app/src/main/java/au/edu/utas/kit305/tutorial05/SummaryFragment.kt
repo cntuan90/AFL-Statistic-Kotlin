@@ -1,5 +1,8 @@
+// SummaryFragment.kt
 package au.edu.utas.kit305.tutorial05
 
+import MyViewModel
+import android.graphics.Typeface
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -9,8 +12,11 @@ import android.widget.TableLayout
 import android.widget.TableRow
 import android.widget.TextView
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 
 class SummaryFragment : Fragment() {
+    private val viewModel: MyViewModel by activityViewModels()
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -22,31 +28,118 @@ class SummaryFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Take position number as anchor (unique number) to get the player actions, calculate the score and show on UI
-        if (matchOnTable.isNotEmpty()) {
-            match = matchOnTable[0]
-        } else {
-            match = endedMatches[0]
+        viewModel.data.observe(viewLifecycleOwner) { newData ->
+            Log.e("FIREBASE", "Data observed: ${newData}")
+            // Update UI with newData
+            updateMatchData(view, newData)
+        }
+    }
+
+    private fun updateMatchData(view: View, match: Match) {
+        updateTable(view, match)
+    }
+
+    private fun updateTable(view: View, match: Match) {
+        val tableLayoutSummary = view.findViewById<TableLayout>(R.id.tableSummary)
+        tableLayoutSummary?.removeAllViews()
+
+        // Create Header Row
+        val tableRowSummaryHeader = TableRow(this.context)
+        val numberTextHeader = TextView(requireContext()).apply {
+            text = "#"
+            layoutParams = TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f)
+            textSize = 22f
+            setPadding(8, 8, 8, 8)
+            setTypeface(null, Typeface.BOLD)
+        }
+
+        val playerNameTextHeader = TextView(requireContext()).apply {
+            text = "Player Name"
+            layoutParams = TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f)
+            textSize = 22f
+            setPadding(8, 8, 8, 8)
+            setTypeface(null, Typeface.BOLD)
+        }
+
+        val teamNameTextHeader = TextView(requireContext()).apply {
+            text = "Team Name"
+            layoutParams = TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f)
+            textSize = 22f
+            setPadding(8, 8, 8, 8)
+            setTypeface(null, Typeface.BOLD)
+        }
+
+        val kickTextHeader = TextView(requireContext()).apply {
+            text = "Kick"
+            layoutParams = TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f)
+            textSize = 22f
+            setPadding(8, 8, 8, 8)
+            setTypeface(null, Typeface.BOLD)
+        }
+
+        val handTextHeader = TextView(requireContext()).apply {
+            text = "Hand"
+            layoutParams = TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f)
+            textSize = 22f
+            setPadding(8, 8, 8, 8)
+            setTypeface(null, Typeface.BOLD)
+        }
+
+        val markTextHeader = TextView(requireContext()).apply {
+            text = "Mark"
+            layoutParams = TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f)
+            textSize = 22f
+            setPadding(8, 8, 8, 8)
+            setTypeface(null, Typeface.BOLD)
+        }
+
+        val tackleTextHeader = TextView(requireContext()).apply {
+            text = "Tackle"
+            layoutParams = TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f)
+            textSize = 22f
+            setPadding(8, 8, 8, 8)
+            setTypeface(null, Typeface.BOLD)
+        }
+
+        val goalAndBehindTextHeader = TextView(requireContext()).apply {
+            text = "G.B"
+            layoutParams = TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f)
+            textSize = 22f
+            setPadding(8, 8, 8, 8)
+            setTypeface(null, Typeface.BOLD)
+        }
+
+        tableRowSummaryHeader.addView(numberTextHeader)
+        tableRowSummaryHeader.addView(playerNameTextHeader)
+        tableRowSummaryHeader.addView(teamNameTextHeader)
+        tableRowSummaryHeader.addView(kickTextHeader)
+        tableRowSummaryHeader.addView(handTextHeader)
+        tableRowSummaryHeader.addView(markTextHeader)
+        tableRowSummaryHeader.addView(tackleTextHeader)
+        tableRowSummaryHeader.addView(goalAndBehindTextHeader)
+
+        tableLayoutSummary?.addView(tableRowSummaryHeader)
+
+        Log.e("FIREBASE", "TableLayout with id 'tableSummary' found $tableLayoutSummary")
+        if (tableLayoutSummary == null) {
+            Log.e("FIREBASE", "TableLayout with id 'tableSummary' not found")
+            return
         }
 
         val homePlayerActions = match.home.actions
         val awayPlayerActions = match.away.actions
-        // Set to keep track of processed position numbers
         val processedPositions = mutableSetOf<Int>()
 
-        // Loop through the home and away player actions to get the position number
-        Log.e("FIREBASE", "Home Player Actions: ${homePlayerActions.size}")
-        Log.e("FIREBASE", "Away Player Actions: ${awayPlayerActions.size}")
+        Log.e("FIREBASE", "Home Player Actions: $homePlayerActions")
+
         for (i in homePlayerActions) {
             if (!processedPositions.contains(i.positionNumber)) {
-                Log.e("FIREBASE", "Home Player Actions: ${i.playerName} (${i.positionNumber})")
                 addTableRowActionsSummary(view, i, homePlayerActions)
                 processedPositions.add(i.positionNumber)
             }
         }
         for (i in awayPlayerActions) {
             if (!processedPositions.contains(i.positionNumber)) {
-                Log.e("FIREBASE", "Away Player Actions: ${i.playerName} (${i.positionNumber})")
                 addTableRowActionsSummary(view, i, awayPlayerActions)
                 processedPositions.add(i.positionNumber)
             }
@@ -54,21 +147,17 @@ class SummaryFragment : Fragment() {
     }
 
     private fun addTableRowActionsSummary(view: View, action: Action, listOfActions: MutableList<Action>) {
-        /*
-        * Add table layout to the summary activity
-        * */
         val tableLayoutSummary = view.findViewById<TableLayout>(R.id.tableSummary)
         if (tableLayoutSummary == null) {
             Log.e("ERROR", "TableLayout with id 'tableSummary' not found")
             return
         }
-        Log.e("FIREBASE", "TableLayout with id 'tableSummary' found")
+        Log.d("FIREBASE", "TableLayout with id 'tableSummary' found")
 
-        val tableRowSummary = TableRow(requireContext())
+        val tableRowSummary = TableRow(this.context)
 
         val pNumber = action.positionNumber
 
-        // Count number of kick based on the player position number
         val kickScores = listOfActions.count { it.positionNumber == pNumber && it.action == "kick" }
         val handScores = listOfActions.count { it.positionNumber == pNumber && it.action == "hand" }
         val markScores = listOfActions.count { it.positionNumber == pNumber && it.action == "mark" }
@@ -77,15 +166,6 @@ class SummaryFragment : Fragment() {
         val behindScores = listOfActions.count { it.positionNumber == pNumber && it.action == "behind" }
         val playerName = action.playerName
         val teamName = action.actionTeam
-
-        Log.e("FIREBASE", "Player Name: $playerName")
-        Log.e("FIREBASE", "Team Name: $teamName")
-        Log.e("FIREBASE", "Kick Scores: $kickScores")
-        Log.e("FIREBASE", "Hand Scores: $handScores")
-        Log.e("FIREBASE", "Mark Scores: $markScores")
-        Log.e("FIREBASE", "Tackle Scores: $tackleScores")
-        Log.e("FIREBASE", "Goal Scores: $goalScores")
-        Log.e("FIREBASE", "Behind Scores: $behindScores")
 
         val pNumberText = TextView(requireContext()).apply {
             text = pNumber.toString()
@@ -116,7 +196,6 @@ class SummaryFragment : Fragment() {
             layoutParams = TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1f)
             textSize = 20f
             width = 90
-            // set the content to end
             textAlignment = View.TEXT_ALIGNMENT_TEXT_END
             setPadding(8, 8, 8, 8)
         }
@@ -166,7 +245,7 @@ class SummaryFragment : Fragment() {
         tableRowSummary.addView(tackleText)
         tableRowSummary.addView(goalAndBehindText)
 
-        Log.e("FIREBASE", "Kick: $kickScores, Hand: $handScores, Mark: $markScores, Tackle: $tackleScores, Goal: $goalScores, Behind: $behindScores")
+        Log.e("FIREBASE", "Adding row to table: $tableRowSummary")
         tableLayoutSummary.addView(tableRowSummary)
     }
 }

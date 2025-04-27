@@ -4,93 +4,89 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <HorizontalScrollView
+    <TableLayout
+        android:id="@+id/tableSummary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:stretchColumns="*"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <TableLayout
-            android:id="@+id/tableSummary"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content">
+<!--        <TableRow>-->
 
-            <TableRow>
+<!--            <TextView-->
+<!--                android:layout_width="0dp"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:layout_weight="1"-->
+<!--                android:padding="8dp"-->
+<!--                android:text="#"-->
+<!--                android:textSize="22sp"-->
+<!--                android:textStyle="bold" />-->
 
-                <TextView
-                    android:layout_width="40dp"
-                    android:layout_height="wrap_content"
-                    android:padding="8dp"
-                    android:layout_weight="1"
-                    android:text="#"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
+<!--            <TextView-->
+<!--                android:layout_width="0dp"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:layout_weight="1"-->
+<!--                android:padding="8dp"-->
+<!--                android:text="Player Name"-->
+<!--                android:textSize="22sp"-->
+<!--                android:textStyle="bold" />-->
 
-                <TextView
-                    android:layout_width="150dp"
-                    android:layout_height="wrap_content"
-                    android:padding="8dp"
-                    android:layout_weight="1"
-                    android:text="Player Name"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
+<!--            <TextView-->
+<!--                android:layout_width="0dp"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:layout_weight="1"-->
+<!--                android:padding="8dp"-->
+<!--                android:text="Team Name"-->
+<!--                android:textSize="22sp"-->
+<!--                android:textStyle="bold" />-->
 
-                <TextView
-                    android:layout_width="150dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:padding="8dp"
-                    android:text="Team Name"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
+<!--            <TextView-->
+<!--                android:layout_width="0dp"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:layout_weight="1"-->
+<!--                android:padding="8dp"-->
+<!--                android:text="Kick"-->
+<!--                android:textSize="22sp"-->
+<!--                android:textStyle="bold" />-->
 
-                <TextView
-                    android:layout_width="90dp"
-                    android:layout_height="wrap_content"
-                    android:padding="8dp"
-                    android:layout_weight="1"
-                    android:text="Kick"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
+<!--            <TextView-->
+<!--                android:layout_width="0dp"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:layout_weight="1"-->
+<!--                android:padding="8dp"-->
+<!--                android:text="Hand"-->
+<!--                android:textSize="22sp"-->
+<!--                android:textStyle="bold" />-->
 
-                <TextView
-                    android:layout_width="90dp"
-                    android:layout_height="wrap_content"
-                    android:padding="8dp"
-                    android:layout_weight="1"
-                    android:text="Hand"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
+<!--            <TextView-->
+<!--                android:layout_width="0dp"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:layout_weight="1"-->
+<!--                android:padding="8dp"-->
+<!--                android:text="Mark"-->
+<!--                android:textSize="22sp"-->
+<!--                android:textStyle="bold" />-->
 
-                <TextView
-                    android:layout_width="90dp"
-                    android:layout_height="wrap_content"
-                    android:padding="8dp"
-                    android:layout_weight="1"
-                    android:text="Mark"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
+<!--            <TextView-->
+<!--                android:layout_width="0dp"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:layout_weight="1"-->
+<!--                android:padding="8dp"-->
+<!--                android:text="Tackle"-->
+<!--                android:textSize="22sp"-->
+<!--                android:textStyle="bold" />-->
 
-                <TextView
-                    android:layout_width="90dp"
-                    android:layout_height="wrap_content"
-                    android:padding="8dp"
-                    android:layout_weight="1"
-                    android:text="Tackle"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
+<!--            <TextView-->
+<!--                android:layout_width="0dp"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:layout_weight="1"-->
+<!--                android:padding="8dp"-->
+<!--                android:text="G.B"-->
+<!--                android:textSize="22sp"-->
+<!--                android:textStyle="bold" />-->
+<!--        </TableRow>-->
 
-                <TextView
-                    android:layout_width="90dp"
-                    android:layout_height="wrap_content"
-                    android:padding="8dp"
-                    android:layout_weight="1"
-                    android:text="G.B"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
-            </TableRow>
-
-        </TableLayout>
-    </HorizontalScrollView>
+    </TableLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>
