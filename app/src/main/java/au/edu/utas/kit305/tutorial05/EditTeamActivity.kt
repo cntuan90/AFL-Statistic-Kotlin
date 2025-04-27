@@ -3,9 +3,13 @@ package au.edu.utas.kit305.tutorial05
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.util.Log
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
+import android.widget.EditText
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -19,6 +23,12 @@ import java.util.Locale
 
 class EditTeamActivity : AppCompatActivity() {
     private lateinit var ui : ActivityEditTeamBinding
+    private lateinit var homeTeamAdapter: HomeTeamAdapter
+    private lateinit var awayTeamAdapter: AwayTeamAdapter
+    private var matchIDEditTeam: Int = -1
+    private val originalHomePlayers = mutableListOf<Player>()
+    private val originalAwayPlayers = mutableListOf<Player>()
+
     @SuppressLint("SimpleDateFormat")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,8 +37,8 @@ class EditTeamActivity : AppCompatActivity() {
 
         // get the match object using id from intent
         val matchID = intent.getIntExtra(MATCH_INDEX, -1)
+        matchIDEditTeam = matchID
 
-        // Update home team and away team names
         // Update home team and away team names
         ui.txtHomeTeamManagement.text = items[matchID].home.name
         ui.txtAwayTeamManagement.text = items[matchID].away.name
@@ -36,8 +46,15 @@ class EditTeamActivity : AppCompatActivity() {
         // Set LayoutManager for RecyclerView
         ui.myListHomePlayer.layoutManager = LinearLayoutManager(this)
         ui.myListAwayPlayer.layoutManager = LinearLayoutManager(this)
-        ui.myListHomePlayer.adapter = HomeTeamAdapter(matchID, players = items[matchID].home.players)
-        ui.myListAwayPlayer.adapter = AwayTeamAdapter(matchID, players = items[matchID].away.players)
+
+        originalHomePlayers.addAll(items[matchID].home.players)
+        originalAwayPlayers.addAll(items[matchID].away.players)
+
+        homeTeamAdapter = HomeTeamAdapter(matchID, players = items[matchID].home.players)
+        awayTeamAdapter = AwayTeamAdapter(matchID, players = items[matchID].away.players)
+
+        ui.myListHomePlayer.adapter = homeTeamAdapter
+        ui.myListAwayPlayer.adapter = awayTeamAdapter
 
         ui.btnAddPlayer.setOnClickListener {
             val i = Intent(this, EditPlayerActivity::class.java)
@@ -48,7 +65,64 @@ class EditTeamActivity : AppCompatActivity() {
         ui.btnBack.setOnClickListener() {
             finish()
         }
+
+        ui.searchFieldHome.addTextChangedListener(object : TextWatcher {
+            override fun afterTextChanged(s: Editable?) {
+                // Handle the input here
+                val inputText = s.toString()
+                Log.e("TAG", "Input Text: $inputText")
+                filterHomePlayers(inputText)
+            }
+
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
+                // No action needed here
+            }
+
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                // No action needed here
+            }
+        })
+
+        ui.searchFieldAway.addTextChangedListener(object : TextWatcher {
+            override fun afterTextChanged(s: Editable?) {
+                // Handle the input here
+                val inputText = s.toString()
+                Log.e("TAG", "Input Text: $inputText")
+                filterAwayPlayers(inputText)
+            }
+
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
+                // No action needed here
+            }
+
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                // No action needed here
+            }
+        })
     }
+
+    private fun filterHomePlayers(query: String) {
+        val filteredList = if (query.isEmpty()) {
+            originalHomePlayers
+        } else {
+            items[matchIDEditTeam].home.players.filter {
+                it.playerName.contains(query, ignoreCase = true)
+            }
+        }
+        homeTeamAdapter.updateList(filteredList)
+    }
+
+    private fun filterAwayPlayers(query: String) {
+        val filteredList = if (query.isEmpty()) {
+            originalAwayPlayers
+        } else {
+            items[matchIDEditTeam].away.players.filter {
+                it.playerName.contains(query, ignoreCase = true)
+            }
+        }
+        awayTeamAdapter.updateList(filteredList)
+    }
+
 
     // Create Home Team Holder to hold the home team players
     inner class HomeTeamHolder(var ui: ActivityListTeamPlayerBinding) : RecyclerView.ViewHolder(ui.root)
@@ -57,6 +131,12 @@ class EditTeamActivity : AppCompatActivity() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): EditTeamActivity.HomeTeamHolder {
             val ui = ActivityListTeamPlayerBinding.inflate(layoutInflater, parent, false)   //inflate a new row from the my_list_item.xml
             return HomeTeamHolder(ui)                                                            //wrap it in a ViewHolder
+        }
+
+        fun updateList(newList: List<Player>) {
+            players.clear()
+            players.addAll(newList)
+            notifyDataSetChanged()
         }
 
         override fun getItemCount(): Int {
@@ -123,6 +203,12 @@ class EditTeamActivity : AppCompatActivity() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): EditTeamActivity.AwayTeamHolder {
             val ui = ActivityListTeamPlayerBinding.inflate(layoutInflater, parent, false)   //inflate a new row from the my_list_item.xml
             return AwayTeamHolder(ui)                                                            //wrap it in a ViewHolder
+        }
+
+        fun updateList(newList: List<Player>) {
+            players.clear()
+            players.addAll(newList)
+            notifyDataSetChanged()
         }
 
         override fun getItemCount(): Int {

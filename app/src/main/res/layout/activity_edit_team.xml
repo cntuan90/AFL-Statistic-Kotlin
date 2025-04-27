@@ -25,6 +25,20 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/btnBack" />
 
+    <EditText
+        android:id="@+id/searchFieldHome"
+        android:layout_width="237dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="5dp"
+        android:layout_marginEnd="5dp"
+        android:layout_marginBottom="5dp"
+        android:hint="Search Home Players"
+        app:layout_constraintBottom_toTopOf="@+id/scrollViewHomePlayer"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/txtHomeTeamManagement"
+        app:layout_constraintTop_toBottomOf="@+id/textView" />
+
     <ScrollView
         android:id="@+id/scrollViewHomePlayer"
         android:layout_width="406dp"
@@ -50,11 +64,25 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/scrollViewHomePlayer" />
 
+    <EditText
+        android:id="@+id/searchFieldAway"
+        android:layout_width="246dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="5dp"
+        android:layout_marginBottom="5dp"
+        android:hint="Search Away Players"
+        app:layout_constraintBottom_toTopOf="@+id/scrollViewAwayPlayer"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/txtAwayTeamManagement"
+        app:layout_constraintTop_toBottomOf="@+id/scrollViewHomePlayer" />
+
     <ScrollView
         android:id="@+id/scrollViewAwayPlayer"
         android:layout_width="406dp"
         android:layout_height="0dp"
         android:layout_marginTop="10dp"
+        android:layout_marginBottom="10dp"
         app:layout_constraintBottom_toTopOf="@+id/btnAddPlayer"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

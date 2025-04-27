@@ -87,13 +87,11 @@ class EditPlayerActivity : AppCompatActivity() {
             teamSpinner.setSelection(teamAdapter.getPosition(HOME))
 
             // Check if the image is empty
-            Log.e("FIREBASE_TAG", "Image: ${playerObject.image}")
             if (playerObject.image.isNotEmpty()) {
                 // Decode the image from Base64 and set it to the ImageView
                 val getBitmap = decodeBase64ToBitmap(playerObject.image)
                 bitMap = getBitmap
 
-                Log.e("FIREBASE_TAG", "Bitmap: $getBitmap")
                 // Check getBitmap null
                 if (getBitmap != null) {
                     ui.imgPlayer.setImageBitmap(getBitmap)
@@ -127,7 +125,6 @@ class EditPlayerActivity : AppCompatActivity() {
         ui.btnSave.setOnClickListener {
             val playerName = ui.txtPlayerName.text.toString()
             val selectedTeam = teamSpinner.selectedItem.toString()
-            Log.e("FIREBASE_TAG", "bitMapbitMapbitMap: $bitMap")
 
             val image = if (bitMap != null) {
                 // Convert the bitmap to Base64
@@ -141,7 +138,6 @@ class EditPlayerActivity : AppCompatActivity() {
 
             // Check if the position number already exists in the team except for the current player
             val positionNumberExists = if (selectedTeam == HOME) {
-                Log.e("FIREBASE_TAG", "Home Team: ${ui.txtPositionNumber.text.toString().toInt()}")
 //                matchObject.home.players.any { it.positionNumber == ui.txtPositionNumber.text.toString().toInt()}
                 matchObject.home.players.any { it.positionNumber == ui.txtPositionNumber.text.toString().toInt() && it != matchObject.home.players[playerIndex] }
             } else if (selectedTeam == AWAY) {
@@ -291,8 +287,6 @@ class EditPlayerActivity : AppCompatActivity() {
             "com.example.week05camera",
             photoFile
             )
-            Log.e("FIREBASE_TAG", "photoFile: $photoFile")
-            Log.e("FIREBASE_TAG", "Photo URI: $photoURI")
 
             getCameraResult.launch(photoURI)
         }

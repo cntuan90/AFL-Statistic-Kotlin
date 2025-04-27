@@ -44,7 +44,7 @@
 
     <Spinner
         android:id="@+id/historyMatchSpinner"
-        android:layout_width="140dp"
+        android:layout_width="200dp"
         android:layout_height="0dp"
         app:layout_constraintBottom_toTopOf="@+id/appBarLayout"
         app:layout_constraintStart_toEndOf="@+id/historyIconFilter"
