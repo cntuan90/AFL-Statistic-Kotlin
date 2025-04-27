@@ -5,6 +5,9 @@ import android.content.Context
 import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.text.Spannable
+import android.text.SpannableString
+import android.text.style.ImageSpan
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
@@ -137,6 +140,35 @@ class MainActivity : AppCompatActivity()
 
         override fun onBindViewHolder(holder: MainActivity.MatchHolder, position: Int) {
             val match = matches[position]   //get the data at the requested position
+
+            // Add icon crown (width 40dp, height 40dp) next to the winner and bolden the text
+            // Add icon crown (width 40dp, height 40dp) next to the winner and bolden the text
+            if (match.status == "Ended") {
+                if (match.winner == HOME) {
+                    holder.ui.txtHomeTeam.text = getSpannableWithIcon(context, match.home.name, R.drawable.crown)
+                    holder.ui.txtHomeTeam.setTypeface(null, android.graphics.Typeface.BOLD)
+                    holder.ui.txtAwayTeam.text = match.away.name
+                    holder.ui.txtAwayTeam.setTypeface(null, android.graphics.Typeface.NORMAL)
+                } else if (match.winner == AWAY) {
+                    holder.ui.txtAwayTeam.text = getSpannableWithIcon(context, match.away.name, R.drawable.crown)
+                    holder.ui.txtAwayTeam.setTypeface(null, android.graphics.Typeface.BOLD)
+                    holder.ui.txtHomeTeam.text = match.home.name
+                    holder.ui.txtHomeTeam.setTypeface(null, android.graphics.Typeface.NORMAL)
+                } else {
+                    // Remove the icon if there is no winner
+                    holder.ui.txtHomeTeam.text = match.home.name
+                    holder.ui.txtAwayTeam.text = match.away.name
+                    holder.ui.txtHomeTeam.setTypeface(null, android.graphics.Typeface.NORMAL)
+                    holder.ui.txtAwayTeam.setTypeface(null, android.graphics.Typeface.NORMAL)
+                }
+            } else {
+                // If the match is not ended, remove the winner icon and set the text to normal
+                holder.ui.txtHomeTeam.text = match.home.name
+                holder.ui.txtAwayTeam.text = match.away.name
+                holder.ui.txtHomeTeam.setTypeface(null, android.graphics.Typeface.NORMAL)
+                holder.ui.txtAwayTeam.setTypeface(null, android.graphics.Typeface.NORMAL)
+            }
+
             holder.ui.txtHomeTeam.text = match.home.name
             holder.ui.txtAwayTeam.text = match.away.name
             holder.ui.txtStatus.text = match.status
@@ -194,8 +226,21 @@ class MainActivity : AppCompatActivity()
         }
     }
 
+    private fun getSpannableWithIcon(context: Context, text: String, drawableRes: Int): SpannableString {
+        val spannableString = SpannableString(" $text")
+        val drawable = ContextCompat.getDrawable(context, drawableRes)
+        if (drawable != null) {
+            val iconSize = (40 * context.resources.displayMetrics.density).toInt()
+            drawable.setBounds(0, 0, iconSize, iconSize)
+            val imageSpan = ImageSpan(drawable, ImageSpan.ALIGN_BOTTOM)
+            Log.e(FIREBASE_TAG, "ImageSpan: $imageSpan")
+            spannableString.setSpan(imageSpan, 0, 1, Spannable.SPAN_INCLUSIVE_EXCLUSIVE)
+        }
+        return spannableString
+    }
 
-     @SuppressLint("NotifyDataSetChanged")
+
+    @SuppressLint("NotifyDataSetChanged")
     override fun onResume() {
     super.onResume()
 
