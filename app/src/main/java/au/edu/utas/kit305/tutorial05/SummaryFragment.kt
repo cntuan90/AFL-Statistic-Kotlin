@@ -2,6 +2,7 @@
 package au.edu.utas.kit305.tutorial05
 
 import MyViewModel
+import android.content.Intent
 import android.graphics.Typeface
 import android.os.Bundle
 import android.util.Log
@@ -244,6 +245,16 @@ class SummaryFragment : Fragment() {
         tableRowSummary.addView(markText)
         tableRowSummary.addView(tackleText)
         tableRowSummary.addView(goalAndBehindText)
+
+        // Set onClickListener for the TableRow a get the match ID
+        tableRowSummary.setOnClickListener {
+            // Start the StatsComparisonActivity and pass the match ID
+            val i = Intent(this.context, ImageActivity::class.java)
+            i.putExtra(MATCH_INDEX, selectedSpinnerPosition)
+            i.putExtra(PLAYER_INDEX, action.positionNumber)
+            i.putExtra(PLAYER_TEAM, action.actionTeam)
+            startActivity(i)
+        }
 
         Log.e("FIREBASE", "Adding row to table: $tableRowSummary")
         tableLayoutSummary.addView(tableRowSummary)

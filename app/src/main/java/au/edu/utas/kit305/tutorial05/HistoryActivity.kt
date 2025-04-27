@@ -17,6 +17,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import au.edu.utas.kit305.tutorial05.databinding.ActivityHistoryBinding
+import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.firestore.toObject
@@ -25,6 +26,7 @@ import com.google.firebase.ktx.Firebase
 val endedMatches = mutableListOf<Match>()
 val matchOnTable = mutableListOf<Match>()
 var match = Match()
+var selectedSpinnerPosition = 0
 
 data class MatchItem(val id: String, val name: String) {
     override fun toString(): String {
@@ -47,6 +49,26 @@ class HistoryActivity : AppCompatActivity() {
             SummaryFragment(),
             TimelineFragment(),
         )
+
+        ui.tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                if (tab.position == 0) { // Assuming position 0 is HistoryFragment
+                    ui.historyMatchSpinner.visibility = View.GONE
+                    ui.iconFilterHistory.visibility = View.GONE
+                } else {
+                    ui.historyMatchSpinner.visibility = View.VISIBLE
+                    ui.iconFilterHistory.visibility = View.VISIBLE
+                }
+            }
+
+            override fun onTabUnselected(tab: TabLayout.Tab) {
+                // Optional: Add any logic you need when a tab is unselected
+            }
+
+            override fun onTabReselected(tab: TabLayout.Tab) {
+                // Optional: Add any logic you need when a tab is reselected
+            }
+        })
 
         ui.btnBack4.setOnClickListener {
             finish()
@@ -88,8 +110,9 @@ class HistoryActivity : AppCompatActivity() {
                 ui.historyMatchSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                     override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
                         val selectedMatch = parent.getItemAtPosition(position) as MatchItem
-
+                        Log.e("TAG", "Selected position: ${position}")
                         Log.d("TAG", "Selected Match ID: ${selectedMatch.id}")
+                        selectedSpinnerPosition = position
 
                         // Find the match in the endedMatches list using the selected match ID and assign it to matchOnTable
                         val match = endedMatches.find { it.id == selectedMatch.id }
